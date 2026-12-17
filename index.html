@@ -1,0 +1,2354 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kho học liệu trường Mầm non Điềm He</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Times New Roman"', 'Times', 'serif'],
+                        serif: ['"Times New Roman"', 'Times', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            500: '#38bdf8',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                        },
+                        teal: {
+                            600: '#0284c7',
+                            700: '#0369a1',
+                        },
+                        amber: {
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f0f9ff;
+            color: #1E293B;
+            font-family: "Times New Roman", Times, serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .tab-active {
+            border-bottom: 3px solid #0284c7;
+            color: #78350f;
+            background-color: #fef08a;
+            font-weight: 700;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-100 selection:text-brand-700">
+
+    <!-- ===================================================================== -->
+    <!-- MÀN HÌNH ĐĂNG NHẬP GMAIL & ĐỔI MẬT KHẨU LẦN ĐẦU                       -->
+    <!-- ===================================================================== -->
+    <div id="authOverlay" class="fixed inset-0 z-50 bg-gradient-to-br from-sky-100 via-sky-50 to-amber-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-sky-200 overflow-hidden fade-in">
+            <!-- Header thương hiệu -->
+            <div class="bg-gradient-to-r from-sky-500 via-sky-600 to-cyan-600 p-6 text-white text-center">
+                <div class="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/30 flex items-center justify-center mx-auto mb-3 shadow-inner">
+                    <i data-lucide="book-open-check" class="w-8 h-8 text-amber-300"></i>
+                </div>
+                <h1 class="font-bold text-xl tracking-tight">KHO HỌC LIỆU TRƯỜNG MẦM NON ĐIỀM HE</h1>
+                <p class="text-xs text-sky-100 mt-1">Hệ thống Quản lý & Chia sẻ Học liệu Dùng chung Nội bộ</p>
+            </div>
+
+            <!-- Bước 1: Form Đăng nhập bằng tài khoản Gmail -->
+            <div id="loginStepBox" class="p-6 space-y-4">
+                <div class="text-center">
+                    <h2 class="text-lg font-bold text-slate-800">Đăng nhập bằng tài khoản Gmail</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Sử dụng tài khoản Gmail đã được nhà trường cấp quyền</p>
+                </div>
+
+                <form id="gmailLoginForm" onsubmit="handleGmailLogin(event)" class="space-y-3.5 text-sm">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Tài khoản Gmail <span class="text-rose-500">*</span></label>
+                        <div class="relative">
+                            <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="email" id="loginEmailInput" required placeholder="Nhập địa chỉ Gmail nội bộ..."
+                                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Mật khẩu <span class="text-rose-500">*</span></label>
+                        <div class="relative">
+                            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="password" id="loginPasswordInput" required placeholder="Nhập mật khẩu..."
+                                class="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white transition">
+                            <button type="button" onclick="toggleInputVisibility('loginPasswordInput')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="loginErrorMsg" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+                        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                        <span id="loginErrorText"></span>
+                    </div>
+
+                    <button type="submit" class="w-full py-2.5 px-4 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                        <i data-lucide="log-in" class="w-4 h-4"></i> Đăng nhập hệ thống
+                    </button>
+                </form>
+
+                <!-- Gợi ý chọn nhanh tài khoản -->
+                <div class="pt-3 border-t border-slate-100 space-y-2">
+                    <p class="text-[11px] font-semibold text-slate-500 text-center">Chọn nhanh tài khoản (Mật khẩu lần đầu: 123456@):</p>
+                    <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                        <button type="button" onclick="quickFillLogin('hoangthutra.vq.ls@gmail.com')" class="px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 font-semibold transition truncate text-left">
+                            Hiệu trưởng
+                        </button>
+                        <button type="button" onclick="quickFillLogin('thuhoangls1988@gmail.com')" class="px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 font-semibold transition truncate text-left">
+                            Hiệu phó
+                        </button>
+                        <button type="button" onclick="quickFillLogin('hoangdangmnk46b@gmail.com')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-semibold transition truncate text-left">
+                            Tổ trưởng CM
+                        </button>
+                        <button type="button" onclick="quickFillLogin('kieubeo1994@gmail.com')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-semibold transition truncate text-left">
+                            Giáo viên
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bước 2: Bắt buộc đổi mật khẩu ở lần đăng nhập đầu tiên -->
+            <div id="forceChangePwdBox" class="hidden p-6 space-y-4">
+                <div class="text-center">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-2">
+                        <i data-lucide="key-round" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="text-lg font-bold text-slate-800">Đổi mật khẩu lần đầu</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Tài khoản <strong id="firstLoginUserEmail" class="text-sky-700"></strong>
+                        (<span id="firstLoginUserRole" class="font-semibold text-amber-700"></span>)
+                        vui lòng thiết lập mật khẩu mới khác <code class="bg-slate-100 px-1 rounded">123456@</code> để tiếp tục.
+                    </p>
+                </div>
+
+                <form id="forceChangePwdForm" onsubmit="handleFirstLoginPasswordChange(event)" class="space-y-3.5 text-sm">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Mật khẩu mới <span class="text-rose-500">*</span></label>
+                        <div class="relative">
+                            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="password" id="newPwdInput" required placeholder="Tối thiểu 6 ký tự..."
+                                class="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition">
+                            <button type="button" onclick="toggleInputVisibility('newPwdInput')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Xác nhận lại mật khẩu mới <span class="text-rose-500">*</span></label>
+                        <div class="relative">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="password" id="confirmPwdInput" required placeholder="Nhập lại mật khẩu mới..."
+                                class="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition">
+                            <button type="button" onclick="toggleInputVisibility('confirmPwdInput')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="changePwdErrorMsg" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+                        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                        <span id="changePwdErrorText"></span>
+                    </div>
+
+                    <div class="flex gap-2 pt-1">
+                        <button type="button" onclick="cancelFirstLogin()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-xs font-bold">
+                            Quay lại
+                        </button>
+                        <button type="submit" class="flex-1 py-2.5 px-4 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                            <i data-lucide="shield-check" class="w-4 h-4"></i> Lưu mật khẩu mới & Truy cập
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- THANH TRẠNG THÁI TÀI KHOẢN ĐANG ĐĂNG NHẬP -->
+    <div id="sessionBanner" class="hidden bg-slate-900 text-slate-200 text-xs py-1.5 px-4 border-b border-slate-700">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> ĐÃ XÁC THỰC GMAIL NỘI BỘ
+                </span>
+                <span class="text-slate-300">Tài khoản: <strong id="bannerEmail" class="text-white"></strong></span>
+                <span class="hidden sm:inline text-slate-500">|</span>
+                <span class="hidden sm:inline text-amber-300 font-semibold" id="bannerRoleTitle"></span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="openChangePasswordModal()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition flex items-center gap-1">
+                    <i data-lucide="key-round" class="w-3 h-3 text-amber-400"></i> Đổi mật khẩu
+                </button>
+                <button onclick="logoutUser()" class="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white font-semibold transition flex items-center gap-1">
+                    <i data-lucide="log-out" class="w-3 h-3"></i> Đăng xuất
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HEADER NAVIGATION -->
+    <header class="bg-gradient-to-r from-sky-400 via-sky-500 to-cyan-500 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo & Tên hệ thống -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('repository')">
+                    <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center shadow-inner">
+                        <i data-lucide="book-open-check" class="w-6 h-6 text-amber-300"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">KHO HỌC LIỆU ĐIỀM HE</h1>
+                        <p class="text-[11px] text-brand-100 font-normal">Trường Mầm non Điềm He • Dùng chung nội bộ</p>
+                    </div>
+                </div>
+
+                <!-- Menu chính (Desktop) -->
+                <nav class="hidden md:flex items-center space-x-1.5 h-full py-2" id="mainNav">
+                    <button onclick="switchTab('repository')" id="nav-repository" class="h-full px-4 rounded-lg flex items-center gap-2 text-sm bg-amber-100 text-amber-950 hover:bg-amber-200 transition tab-active">
+                        <i data-lucide="library" class="w-4 h-4"></i> Kho dùng chung
+                    </button>
+                    <button onclick="switchTab('my-resources')" id="nav-my-resources" class="h-full px-4 rounded-lg flex items-center gap-2 text-sm bg-amber-50 text-amber-900 hover:bg-amber-100 transition">
+                        <i data-lucide="folder-heart" class="w-4 h-4"></i> Học liệu của tôi
+                    </button>
+                    <button onclick="switchTab('department')" id="nav-department" class="hidden h-full px-4 rounded-lg flex items-center gap-2 text-sm bg-amber-50 text-amber-900 hover:bg-amber-100 transition relative">
+                        <i data-lucide="clipboard-check" class="w-4 h-4"></i> Tổ chuyên môn
+                        <span id="badge-dept" class="ml-1 px-1.5 py-0.2 text-[11px] font-bold bg-sky-600 text-white rounded-full">0</span>
+                    </button>
+                    <button onclick="switchTab('admin')" id="nav-admin" class="hidden h-full px-4 rounded-lg flex items-center gap-2 text-sm bg-amber-50 text-amber-900 hover:bg-amber-100 transition relative">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Quản trị & Thống kê
+                        <span id="badge-admin" class="ml-1 px-1.5 py-0.2 text-[11px] font-bold bg-rose-600 text-white rounded-full">0</span>
+                    </button>
+                </nav>
+
+                <!-- Action buttons & Gmail Profile -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button onclick="openUploadModal()" class="bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-lg shadow-sm transition flex items-center gap-1.5">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Tải học liệu mới</span>
+                        <span class="sm:hidden">Tải lên</span>
+                    </button>
+
+                    <!-- Chuông thông báo -->
+                    <div class="relative">
+                        <button onclick="toggleNotifications()" class="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition relative" title="Thông báo">
+                            <i data-lucide="bell" class="w-5 h-5"></i>
+                            <span id="notifDot" class="absolute top-1.5 right-1.5 w-2 h-2 bg-amber-400 rounded-full ring-2 ring-brand-600"></span>
+                        </button>
+                        <!-- Dropdown thông báo -->
+                        <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-xl border border-slate-200 text-slate-700 z-50 overflow-hidden">
+                            <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
+                                <span class="font-semibold text-sm text-slate-800">Thông báo hệ thống</span>
+                                <span class="text-xs text-brand-600 font-medium">Mới nhất</span>
+                            </div>
+                            <div id="notifList" class="max-h-72 overflow-y-auto divide-y divide-slate-100 text-xs">
+                                <!-- Render bằng JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hồ sơ Gmail -->
+                    <div class="flex items-center gap-2 pl-2 border-l border-white/20 cursor-pointer" onclick="openSettingsModal()" title="Cài đặt tài khoản Gmail & Đổi mật khẩu">
+                        <div id="userAvatar" class="w-8 h-8 rounded-full bg-amber-100 text-brand-700 font-bold flex items-center justify-center text-sm border-2 border-white">
+                            GV
+                        </div>
+                        <div class="hidden lg:block text-left">
+                            <div id="userNameDisplay" class="text-xs font-semibold leading-tight">Chưa đăng nhập</div>
+                            <div id="userRoleDisplay" class="text-[10px] text-brand-100">Vui lòng đăng nhập</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation -->
+        <div class="flex md:hidden border-t border-sky-300/50 bg-amber-50 overflow-x-auto px-2 py-1.5 gap-1.5">
+            <button onclick="switchTab('repository')" id="mob-repository" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold text-center whitespace-nowrap bg-amber-200 border border-amber-400 text-amber-950">Kho chung</button>
+            <button onclick="switchTab('my-resources')" id="mob-my-resources" class="flex-1 py-2 px-3 rounded-lg text-xs font-medium text-center whitespace-nowrap bg-amber-100/80 text-amber-900">Của tôi</button>
+            <button onclick="switchTab('department')" id="mob-department" class="hidden flex-1 py-2 px-3 rounded-lg text-xs font-medium text-center whitespace-nowrap bg-amber-100/80 text-amber-900">Tổ CM</button>
+            <button onclick="switchTab('admin')" id="mob-admin" class="hidden flex-1 py-2 px-3 rounded-lg text-xs font-medium text-center whitespace-nowrap bg-amber-100/80 text-amber-900">Quản trị BGH</button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ===================================================================== -->
+        <!-- TAB 1: KHO HỌC LIỆU DÙNG CHUNG (REPOSITORY)                           -->
+        <!-- ===================================================================== -->
+        <section id="view-repository" class="fade-in space-y-6">
+            
+            <!-- Thanh tìm kiếm & Bộ lọc đa chiều -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+                <div class="flex flex-col lg:flex-row gap-3">
+                    <!-- Ô nhập từ khóa -->
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Tìm tên bài dạy, trò chơi, bài hát, truyện kể, giáo án..." 
+                            class="w-full pl-11 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition">
+                    </div>
+                    
+                    <!-- Bộ lọc 4 trục -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 lg:w-auto">
+                        <select id="filterAge" onchange="applyFilters()" class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="">Tất cả độ tuổi (4)</option>
+                            <option value="2-3 tuổi">2–3 tuổi (Nhà trẻ)</option>
+                            <option value="3-4 tuổi">3–4 tuổi (Mẫu giáo bé)</option>
+                            <option value="4-5 tuổi">4–5 tuổi (Mẫu giáo nhỡ)</option>
+                            <option value="5-6 tuổi">5–6 tuổi (Mẫu giáo lớn)</option>
+                        </select>
+
+                        <select id="filterDomain" onchange="applyFilters()" class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="">5 Lĩnh vực phát triển</option>
+                            <option value="Phát triển thể chất">1. Phát triển thể chất</option>
+                            <option value="Phát triển nhận thức">2. Phát triển nhận thức</option>
+                            <option value="Phát triển ngôn ngữ">3. Phát triển ngôn ngữ</option>
+                            <option value="Tình cảm, kỹ năng xã hội">4. Tình cảm, kỹ năng XH</option>
+                            <option value="Phát triển thẩm mỹ">5. Phát triển thẩm mỹ</option>
+                        </select>
+
+                        <select id="filterTopic" onchange="applyFilters()" class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="">10 Chủ đề trọng tâm</option>
+                            <option value="Trường mầm non">1. Trường mầm non</option>
+                            <option value="Bản thân">2. Bản thân</option>
+                            <option value="Gia đình">3. Gia đình</option>
+                            <option value="Nghề nghiệp">4. Nghề nghiệp</option>
+                            <option value="Động vật">5. Động vật</option>
+                            <option value="Tết và mùa xuân">6. Tết và mùa xuân</option>
+                            <option value="Thực vật">7. Thực vật</option>
+                            <option value="Giao thông">8. Giao thông</option>
+                            <option value="Nước & hiện tượng tự nhiên">9. Nước & hiện tượng TN</option>
+                            <option value="Quê hương - Đất nước - Bác Hồ">10. Quê hương - Bác Hồ</option>
+                        </select>
+
+                        <select id="filterFormat" onchange="applyFilters()" class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="">Mọi định dạng</option>
+                            <option value="doc">Giáo án (.docx/.pdf)</option>
+                            <option value="ppt">Trình chiếu / HTML5</option>
+                            <option value="img">Tranh ảnh / Album</option>
+                            <option value="audio">Âm thanh (.mp3)</option>
+                            <option value="video">Video minh họa</option>
+                            <option value="link">Liên kết ngoài</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Dải thẻ điều kiện đang lọc + Nút phân loại nhanh -->
+                <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2" id="activeFilterChips">
+                        <span class="text-xs text-slate-500">Gợi ý nhanh:</span>
+                        <button onclick="quickFilter('featured')" id="chip-featured" class="text-xs px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition flex items-center gap-1">
+                            <i data-lucide="award" class="w-3 h-3"></i> Học liệu tiêu biểu
+                        </button>
+                        <button onclick="quickFilter('corner')" id="chip-corner" class="text-xs px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 transition flex items-center gap-1">
+                            <i data-lucide="lightbulb" class="w-3 h-3"></i> Góc ý tưởng làm đồ dùng
+                        </button>
+                    </div>
+                    <button onclick="resetFilters()" id="btnResetFilter" class="hidden text-xs text-rose-600 hover:text-rose-700 font-medium flex items-center gap-1">
+                        <i data-lucide="x-circle" class="w-3.5 h-3.5"></i> Xóa tất cả bộ lọc
+                    </button>
+                </div>
+
+                <!-- Khung 10 Chủ đề trọng tâm nhiều màu sắc + biểu tượng (bấm để đi vào kho chủ đề) -->
+                <div class="mt-4 pt-3 border-t border-slate-100">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-xs font-bold text-sky-900 flex items-center gap-1.5">
+                            <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-sky-600"></i> Kho theo 10 Chủ đề trọng tâm (Bấm vào từng khung để mở kho chủ đề)
+                        </span>
+                        <span id="selectedTopicLabel" class="text-[11px] text-sky-700 font-semibold">Đang xem: Tất cả chủ đề</span>
+                    </div>
+                    <div id="topicCardGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
+                        <!-- Render bằng JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Layout 2 cột: Cây thư mục tự động (Trái) & Danh sách gói học liệu (Phải) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- Cột trái: Cây thư mục tự động hóa (4 độ tuổi -> 10 chủ đề) -->
+                <aside class="lg:col-span-3 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sticky top-20">
+                    <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+                        <h2 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                            <i data-lucide="folder-tree" class="w-4 h-4 text-brand-600"></i> Cây thư mục chuẩn
+                        </h2>
+                        <span class="text-[11px] bg-brand-50 text-brand-700 px-2 py-0.5 rounded font-medium">200 nhánh</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mb-3">Tự động định tuyến theo Độ tuổi → Chủ đề → 5 Lĩnh vực</p>
+                    
+                    <div class="space-y-1 text-xs" id="folderTree">
+                        <!-- Render cây thư mục bằng JS -->
+                    </div>
+                </aside>
+
+                <!-- Cột phải: Lưới Gói học liệu đa định dạng -->
+                <div class="lg:col-span-9 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="text-sm text-slate-600">
+                            Hiển thị <strong id="resultCount" class="text-slate-900">0</strong> gói học liệu chuẩn đã phê duyệt
+                        </div>
+                        <div class="flex items-center gap-2 text-xs text-slate-500">
+                            <span>Sắp xếp:</span>
+                            <select id="sortSelect" onchange="applyFilters()" class="bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none">
+                                <option value="newest">Mới xuất bản nhất</option>
+                                <option value="popular">Tải xuống nhiều nhất</option>
+                                <option value="featured">Tiêu biểu lên đầu</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Grid các thẻ gói học liệu -->
+                    <div id="resourceGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Render bằng JS -->
+                    </div>
+
+                    <!-- Empty state -->
+                    <div id="emptyState" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center">
+                        <div class="w-14 h-14 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="folder-search" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="font-semibold text-slate-800">Không tìm thấy gói học liệu phù hợp</h3>
+                        <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">Thử thay đổi từ khóa tìm kiếm hoặc xóa bớt các điều kiện lọc độ tuổi, chủ đề để xem thêm tài nguyên.</p>
+                        <button onclick="resetFilters()" class="mt-4 px-4 py-2 bg-brand-600 text-white text-xs font-medium rounded-lg hover:bg-brand-700 transition">Xem toàn bộ kho học liệu</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 2: HỌC LIỆU CỦA TÔI & TỦ GIẢNG DẠY CÁ NHÂN (MY RESOURCES)        -->
+        <!-- ===================================================================== -->
+        <section id="view-my-resources" class="hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-800">Không gian học liệu cá nhân & Tủ giảng dạy</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Quản lý bản nháp, theo dõi trạng thái kiểm duyệt và các học liệu đã ghim cho tuần dạy.</p>
+                </div>
+                <button onclick="openUploadModal()" class="bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-2 self-start">
+                    <i data-lucide="upload-cloud" class="w-4 h-4"></i> Soạn gói học liệu mới
+                </button>
+            </div>
+
+            <!-- Sub-tabs trong Học liệu của tôi -->
+            <div class="flex gap-2 border-b border-slate-200 pb-2">
+                <button onclick="switchMySubTab('created')" id="subtab-created" class="px-4 py-2 rounded-lg text-xs font-semibold bg-brand-600 text-white transition">
+                    Học liệu tôi đóng góp (<span id="count-my-created">0</span>)
+                </button>
+                <button onclick="switchMySubTab('pinned')" id="subtab-pinned" class="px-4 py-2 rounded-lg text-xs font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition flex items-center gap-1.5">
+                    <i data-lucide="pin" class="w-3.5 h-3.5 text-amber-500"></i> Tủ tuần dạy đã ghim (<span id="count-my-pinned">0</span>)
+                </button>
+            </div>
+
+            <div id="myResourcesList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Render bằng JS -->
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 3: TỔ CHUYÊN MÔN - KIỂM DUYỆT CẤP 1 (TỔ TRƯỞNG & BGH)              -->
+        <!-- ===================================================================== -->
+        <section id="view-department" class="hidden fade-in space-y-6">
+            <div class="bg-gradient-to-r from-teal-700 to-brand-700 text-white rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-xs font-medium mb-2">
+                        <i data-lucide="user-check" class="w-3.5 h-3.5"></i> Phân quyền Kiểm duyệt Cấp 1
+                    </div>
+                    <h2 class="text-lg font-bold">Điều phối & Thẩm định chuyên môn cấp Tổ</h2>
+                    <p class="text-xs text-teal-100 mt-0.5">Kiểm tra tính sư phạm, sự phù hợp độ tuổi và định dạng tệp trước khi trình Ban Giám hiệu xuất bản.</p>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/20 text-center min-w-[140px]">
+                    <div id="deptPendingStat" class="text-2xl font-bold text-amber-300">0</div>
+                    <div class="text-[11px] text-teal-100">Gói chờ tổ thẩm định</div>
+                </div>
+            </div>
+
+            <div id="deptReviewList" class="space-y-4">
+                <!-- Render danh sách chờ tổ trưởng duyệt -->
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TAB 4: QUẢN TRỊ & THỐNG KÊ BAN GIÁM HIỆU (PRINCIPAL DASHBOARD)        -->
+        <!-- ===================================================================== -->
+        <section id="view-admin" class="hidden fade-in space-y-6">
+            
+            <!-- KPI Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between text-slate-500 text-xs mb-1">
+                        <span>Kho chuẩn đã xuất bản</span>
+                        <span class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600"><i data-lucide="check-circle-2" class="w-4 h-4"></i></span>
+                    </div>
+                    <div id="kpi-approved" class="text-2xl font-bold text-slate-800">0</div>
+                    <div class="text-[11px] text-emerald-600 mt-1 flex items-center gap-1">Dữ liệu chính thức</div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-amber-200 bg-amber-50/30 shadow-sm">
+                    <div class="flex items-center justify-between text-slate-600 text-xs mb-1">
+                        <span>Chờ BGH phê duyệt (Cấp 2)</span>
+                        <span class="p-1.5 rounded-lg bg-amber-100 text-amber-600"><i data-lucide="clock" class="w-4 h-4"></i></span>
+                    </div>
+                    <div id="kpi-pending-bgh" class="text-2xl font-bold text-amber-600">0</div>
+                    <div class="text-[11px] text-slate-500 mt-1">Tổ trưởng đã thẩm định xong</div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between text-slate-500 text-xs mb-1">
+                        <span>Tổng lượt khai thác / tải</span>
+                        <span class="p-1.5 rounded-lg bg-brand-50 text-brand-600"><i data-lucide="download-cloud" class="w-4 h-4"></i></span>
+                    </div>
+                    <div id="kpi-downloads" class="text-2xl font-bold text-slate-800">0</div>
+                    <div class="text-[11px] text-brand-600 mt-1">Cập nhật theo thực tế</div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between text-slate-500 text-xs mb-1">
+                        <span>Tài khoản Gmail kích hoạt</span>
+                        <span class="p-1.5 rounded-lg bg-purple-50 text-purple-600"><i data-lucide="mail-check" class="w-4 h-4"></i></span>
+                    </div>
+                    <div id="kpi-users" class="text-2xl font-bold text-slate-800">4</div>
+                    <div class="text-[11px] text-slate-500 mt-1">Bảo mật phân quyền nội bộ</div>
+                </div>
+            </div>
+
+            <!-- Admin Sub-Navigation -->
+            <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+                <button onclick="switchAdminSubTab('approval')" id="admtab-approval" class="px-4 py-2 rounded-xl text-xs font-semibold bg-brand-600 text-white transition flex items-center gap-1.5">
+                    <i data-lucide="stamp" class="w-4 h-4"></i> Phê duyệt xuất bản BGH
+                </button>
+                <button onclick="switchAdminSubTab('analytics')" id="admtab-analytics" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition flex items-center gap-1.5">
+                    <i data-lucide="pie-chart" class="w-4 h-4"></i> Biểu đồ phân bổ & Thi đua
+                </button>
+                <button onclick="switchAdminSubTab('gmail')" id="admtab-gmail" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition flex items-center gap-1.5">
+                    <i data-lucide="users" class="w-4 h-4"></i> Quản trị Gmail & Phân vai
+                </button>
+                <button onclick="switchAdminSubTab('system')" id="admtab-system" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition flex items-center gap-1.5">
+                    <i data-lucide="settings" class="w-4 h-4"></i> Cấu hình & Nhật ký (Audit Log)
+                </button>
+            </div>
+
+            <!-- Admin Content: 1. Phê duyệt BGH -->
+            <div id="admin-sub-approval" class="space-y-4">
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between">
+                    <div>
+                        <h3 class="font-bold text-sm text-slate-800">Danh sách học liệu chờ Ban Giám hiệu phê duyệt xuất bản</h3>
+                        <p class="text-xs text-slate-500">Sau khi bấm "Phê duyệt xuất bản", học liệu sẽ công khai vào Kho dùng chung toàn trường.</p>
+                    </div>
+                </div>
+                <div id="bghReviewList" class="space-y-4"></div>
+            </div>
+
+            <!-- Admin Content: 2. Biểu đồ & Thi đua -->
+            <div id="admin-sub-analytics" class="hidden space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Phân bổ theo 5 Lĩnh vực phát triển -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <h3 class="font-bold text-sm text-slate-800 mb-1">Phân bổ học liệu theo 5 Lĩnh vực phát triển</h3>
+                        <p class="text-xs text-slate-500 mb-4">Giúp BGH nhận diện mảng nội dung cần chỉ đạo bổ sung</p>
+                        <div class="space-y-3 text-xs" id="domainChart">
+                            <!-- Render bằng JS -->
+                        </div>
+                    </div>
+
+                    <!-- Bảng xếp hạng thi đua tổ chuyên môn -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="font-bold text-sm text-slate-800">Thống kê thi đua đóng góp theo Tổ / Giáo viên</h3>
+                                <p class="text-xs text-slate-500">Căn cứ đánh giá sáng kiến kinh nghiệm năm học</p>
+                            </div>
+                            <button onclick="showToast('Đã xuất báo cáo tổng hợp Excel (.xlsx) thành công!')" class="text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-lg font-medium hover:bg-emerald-100 flex items-center gap-1">
+                                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Xuất Excel
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                                    <tr>
+                                        <th class="py-2.5 px-3 font-semibold">Giáo viên / Tổ</th>
+                                        <th class="py-2.5 px-3 font-semibold text-center">Đã duyệt</th>
+                                        <th class="py-2.5 px-3 font-semibold text-center">Lượt tải</th>
+                                        <th class="py-2.5 px-3 font-semibold text-right">Danh hiệu</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    <tr>
+                                        <td class="py-2.5 px-3 font-medium">kieubeo1994@gmail.com <span class="block text-[10px] text-slate-400">Giáo viên</span></td>
+                                        <td class="py-2.5 px-3 text-center font-bold text-brand-600">0</td>
+                                        <td class="py-2.5 px-3 text-center">0</td>
+                                        <td class="py-2.5 px-3 text-right"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">Chưa có</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2.5 px-3 font-medium">hoangdangmnk46b@gmail.com <span class="block text-[10px] text-slate-400">Tổ trưởng chuyên môn</span></td>
+                                        <td class="py-2.5 px-3 text-center font-bold text-brand-600">0</td>
+                                        <td class="py-2.5 px-3 text-center">0</td>
+                                        <td class="py-2.5 px-3 text-right"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">Chưa có</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2.5 px-3 font-medium">thuhoangls1988@gmail.com <span class="block text-[10px] text-slate-400">Hiệu phó</span></td>
+                                        <td class="py-2.5 px-3 text-center font-bold text-brand-600">0</td>
+                                        <td class="py-2.5 px-3 text-center">0</td>
+                                        <td class="py-2.5 px-3 text-right"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">Chưa có</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Content: 3. Quản trị Gmail Whitelist -->
+            <div id="admin-sub-gmail" class="hidden bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                    <div>
+                        <h3 class="font-bold text-sm text-slate-800">Danh sách trắng tài khoản Gmail (Phân quyền Nội bộ)</h3>
+                        <p class="text-xs text-slate-500">Chỉ các địa chỉ Gmail trong danh sách dưới đây mới được phép đăng nhập vào kho học liệu nhà trường (Mật khẩu mặc định lần đầu: 123456@).</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="email" id="newGmailInput" placeholder="nhap.ten@gmail.com" class="px-3 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <select id="newGmailRole" class="px-2.5 py-2 border border-slate-200 rounded-xl text-xs bg-slate-50">
+                            <option value="Giáo viên">Giáo viên</option>
+                            <option value="Tổ trưởng chuyên môn">Tổ trưởng CM</option>
+                            <option value="Hiệu phó">Hiệu phó</option>
+                            <option value="Hiệu trưởng">Hiệu trưởng</option>
+                        </select>
+                        <button onclick="addGmailUser()" class="px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-xl transition whitespace-nowrap">
+                            + Cấp quyền
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                            <tr>
+                                <th class="py-3 px-3 font-semibold">Họ và tên / Định danh</th>
+                                <th class="py-3 px-3 font-semibold">Địa chỉ Gmail</th>
+                                <th class="py-3 px-3 font-semibold">Chức vụ / Vai trò</th>
+                                <th class="py-3 px-3 font-semibold">Đổi MK lần đầu</th>
+                                <th class="py-3 px-3 font-semibold text-center">Trạng thái</th>
+                                <th class="py-3 px-3 font-semibold text-right">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="gmailUserTable" class="divide-y divide-slate-100">
+                            <!-- Render bằng JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Admin Content: 4. Cấu hình & Audit Log -->
+            <div id="admin-sub-system" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+                    <h3 class="font-bold text-sm text-slate-800 border-b border-slate-100 pb-2">Cấu hình quy trình & Kiểm soát tự động</h3>
+                    <div class="space-y-3 text-xs">
+                        <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                            <div>
+                                <div class="font-semibold text-slate-800">Bắt buộc đổi mật khẩu ở lần đăng nhập đầu tiên</div>
+                                <div class="text-slate-500 text-[11px]">Yêu cầu đổi mật khẩu ngay sau khi đăng nhập bằng 123456@</div>
+                            </div>
+                            <input type="checkbox" checked disabled class="w-4 h-4 accent-brand-600">
+                        </label>
+                        <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                            <div>
+                                <div class="font-semibold text-slate-800">Quy trình kiểm duyệt 2 cấp (Tổ trưởng → BGH)</div>
+                                <div class="text-slate-500 text-[11px]">Bắt buộc qua Tổ trưởng chuyên môn trước khi trình BGH</div>
+                            </div>
+                            <input type="checkbox" checked class="w-4 h-4 accent-brand-600">
+                        </label>
+                        <label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                            <div>
+                                <div class="font-semibold text-slate-800">Tự động quét lỗi liên kết ngoài (Link Health Check)</div>
+                                <div class="text-slate-500 text-[11px]">Kiểm tra định kỳ link YouTube, Google Drive, Canva mỗi tuần</div>
+                            </div>
+                            <input type="checkbox" checked class="w-4 h-4 accent-brand-600">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+                    <h3 class="font-bold text-sm text-slate-800 border-b border-slate-100 pb-2">Nhật ký hoạt động hệ thống (Audit Log)</h3>
+                    <div class="space-y-2.5 text-xs max-h-64 overflow-y-auto" id="auditLogList">
+                        <!-- Render bằng JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: XEM TRƯỚC GÓI HỌC LIỆU ĐA ĐỊNH DẠNG (BUNDLE PREVIEWER)       -->
+    <!-- ===================================================================== -->
+    <div id="previewModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden fade-in">
+            <!-- Header Modal -->
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-start justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-1.5" id="modalBadges"></div>
+                    <h3 id="modalTitle" class="text-lg sm:text-xl font-bold text-slate-900">Tiêu đề học liệu</h3>
+                    <p id="modalMeta" class="text-xs text-slate-500 mt-0.5">Tác giả • Ngày đăng</p>
+                </div>
+                <button onclick="closePreviewModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Body Modal: Chia 2 phần (Danh sách tệp trong gói & Khung xem trước trực tiếp) -->
+            <div class="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12">
+                <!-- Cột trái: Danh sách thành phần định dạng trong gói -->
+                <div class="lg:col-span-5 p-5 border-b lg:border-b-0 lg:border-r border-slate-200 space-y-4 bg-slate-50/50">
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Mục tiêu & Mô tả hoạt động</h4>
+                        <p id="modalDesc" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Thành phần gói học liệu (<span id="modalFileCount">0</span>)</h4>
+                            <span class="text-[11px] text-brand-600 font-medium">Bấm để xem trước</span>
+                        </div>
+                        <div id="modalFileList" class="space-y-2">
+                            <!-- Danh sách tệp đính kèm -->
+                        </div>
+                    </div>
+
+                    <!-- Nút tải trọn bộ ZIP -->
+                    <div class="pt-2">
+                        <button onclick="downloadBundleZip()" class="w-full py-2.5 px-4 bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs sm:text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                            <i data-lucide="archive" class="w-4 h-4"></i> Tải trọn bộ học liệu (.ZIP)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Cột phải: Trình xem trước trực tiếp trên trình duyệt -->
+                <div class="lg:col-span-7 p-5 flex flex-col bg-white">
+                    <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+                        <span id="previewPaneTitle" class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                            <i data-lucide="eye" class="w-4 h-4 text-brand-600"></i> Xem trước tài liệu trực tuyến
+                        </span>
+                        <button id="btnDownloadSingle" onclick="downloadSingleFile()" class="text-xs text-brand-600 hover:text-brand-700 font-semibold flex items-center gap-1 bg-brand-50 px-2.5 py-1 rounded-lg">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i> Tải tệp gốc này
+                        </button>
+                    </div>
+                    
+                    <!-- Khung giả lập trình xem tài liệu (Word/PDF, Slide, Audio, Video, Link) -->
+                    <div id="previewCanvas" class="flex-1 min-h-[280px] rounded-xl border border-slate-200 bg-slate-50 p-4 flex flex-col justify-center">
+                        <!-- Render nội dung xem trước động -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Modal: Thanh hành động kiểm duyệt (nếu đang mở bài chờ duyệt) -->
+            <div id="modalReviewFooter" class="hidden px-5 py-3.5 bg-amber-50 border-t border-amber-200 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2 text-xs text-amber-800">
+                    <i data-lucide="shield-alert" class="w-4 h-4 text-amber-600"></i>
+                    <span>Học liệu này đang ở quy trình kiểm duyệt chuyên môn.</span>
+                </div>
+                <div class="flex items-center gap-2" id="modalReviewActions"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: TẢI HỌC LIỆU MỚI (RESOURCE BUNDLE UPLOADER)                  -->
+    <!-- ===================================================================== -->
+    <div id="uploadModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden fade-in">
+            <div class="px-5 py-4 bg-brand-600 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="folder-plus" class="w-5 h-5 text-amber-300"></i>
+                    <h3 class="font-bold text-base">Đóng góp Gói học liệu mới</h3>
+                </div>
+                <button onclick="closeUploadModal()" class="p-1.5 rounded-lg hover:bg-white/20 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="uploadForm" onsubmit="handleCreateResource(event)" class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Tên gói học liệu / Hoạt động giảng dạy <span class="text-rose-500">*</span></label>
+                    <input type="text" id="upTitle" required placeholder="VD: Khám phá vòng đời của bướm (Giáo án + Slide + Video)" 
+                        class="w-full px-3.5 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+
+                <!-- 3 Trục phân loại bắt buộc -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-brand-50/60 p-3.5 rounded-xl border border-brand-100">
+                    <div>
+                        <label class="block font-semibold text-slate-700 text-xs mb-1">1. Nhóm độ tuổi <span class="text-rose-500">*</span></label>
+                        <select id="upAge" required class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg text-xs">
+                            <option value="2-3 tuổi">2–3 tuổi (Nhà trẻ)</option>
+                            <option value="3-4 tuổi">3–4 tuổi (Mẫu giáo bé)</option>
+                            <option value="4-5 tuổi" selected>4–5 tuổi (Mẫu giáo nhỡ)</option>
+                            <option value="5-6 tuổi">5–6 tuổi (Mẫu giáo lớn)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 text-xs mb-1">2. Lĩnh vực phát triển <span class="text-rose-500">*</span></label>
+                        <select id="upDomain" required class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg text-xs">
+                            <option value="Phát triển thể chất">Phát triển thể chất</option>
+                            <option value="Phát triển nhận thức" selected>Phát triển nhận thức</option>
+                            <option value="Phát triển ngôn ngữ">Phát triển ngôn ngữ</option>
+                            <option value="Tình cảm, kỹ năng xã hội">Tình cảm, kỹ năng XH</option>
+                            <option value="Phát triển thẩm mỹ">Phát triển thẩm mỹ</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-700 text-xs mb-1">3. Chủ đề trọng tâm <span class="text-rose-500">*</span></label>
+                        <select id="upTopic" required class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg text-xs">
+                            <option value="Trường mầm non">Trường mầm non</option>
+                            <option value="Bản thân">Bản thân</option>
+                            <option value="Gia đình">Gia đình</option>
+                            <option value="Nghề nghiệp">Nghề nghiệp</option>
+                            <option value="Động vật" selected>Động vật</option>
+                            <option value="Tết và mùa xuân">Tết và mùa xuân</option>
+                            <option value="Thực vật">Thực vật</option>
+                            <option value="Giao thông">Giao thông</option>
+                            <option value="Nước & hiện tượng tự nhiên">Nước & hiện tượng TN</option>
+                            <option value="Quê hương - Đất nước - Bác Hồ">Quê hương - Bác Hồ</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Mô tả mục tiêu & Gợi ý tổ chức hoạt động</label>
+                    <textarea id="upDesc" rows="2" placeholder="Trẻ biết tên gọi, đặc điểm nổi bật và ích lợi... Có thể tích hợp góc tạo hình." 
+                        class="w-full px-3.5 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+                </div>
+
+                <!-- Khu vực đính kèm đa định dạng -->
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1.5">Đính kèm tệp tài liệu / tài nguyên lên gói học liệu</label>
+                    <div id="dropZone" onclick="document.getElementById('fileAttachmentInput').click()" class="border-2 border-dashed border-sky-300 bg-sky-50/70 hover:bg-sky-100/60 transition rounded-xl p-4 text-center cursor-pointer">
+                        <input type="file" id="fileAttachmentInput" multiple accept=".doc,.docx,.pdf,.ppt,.pptx,.zip,.jpg,.jpeg,.png,.webp,.mp3,.wav,.m4a,.mp4,.mov" onchange="handleFilesSelected(event)" class="hidden">
+                        <div class="w-10 h-10 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center mx-auto mb-1.5">
+                            <i data-lucide="paperclip" class="w-5 h-5"></i>
+                        </div>
+                        <div class="text-xs font-semibold text-sky-800">Bấm để chọn tệp từ máy tính hoặc kéo thả nhiều tệp vào đây</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">Hỗ trợ Giáo án (.docx, .pdf), Slide (.pptx), Ảnh (.jpg, .png, .zip), Âm thanh (.mp3), Video (.mp4)</div>
+                    </div>
+
+                    <!-- Danh sách tệp thực tế đã đính kèm -->
+                    <div id="attachedFilesPreview" class="mt-2.5 space-y-1.5"></div>
+
+                    <!-- Ô dán liên kết ngoài -->
+                    <div class="mt-2.5 flex gap-2">
+                        <input type="url" id="upExternalLink" placeholder="Dán liên kết ngoài (YouTube, Google Drive, Canva, Wordwall...)" 
+                            class="flex-1 px-3 py-2 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+
+                    <!-- Tùy chọn mẫu nhanh khi chưa chọn tệp -->
+                    <div class="mt-2.5">
+                        <span class="block text-[11px] text-slate-500 mb-1">Hoặc chọn nhanh thành phần mẫu nếu chưa có tệp sẵn:</span>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+                            <label class="flex items-center gap-2 p-2 border border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer">
+                                <input type="checkbox" name="upFiles" value="doc" checked class="accent-brand-600">
+                                <span>📄 Giáo án (.docx)</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-2 border border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer">
+                                <input type="checkbox" name="upFiles" value="ppt" class="accent-brand-600">
+                                <span>📊 Bài giảng (.pptx)</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-2 border border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer">
+                                <input type="checkbox" name="upFiles" value="img" class="accent-brand-600">
+                                <span>🖼️ Bộ tranh ảnh (.zip)</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-2 border border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer">
+                                <input type="checkbox" name="upFiles" value="audio" class="accent-brand-600">
+                                <span>🎵 Nhạc / Kể chuyện (.mp3)</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-2 border border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer">
+                                <input type="checkbox" name="upFiles" value="video" class="accent-brand-600">
+                                <span>🎬 Video mẫu (.mp4)</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-2 border border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer">
+                                <input type="checkbox" name="upFiles" value="link" class="accent-brand-600">
+                                <span>🔗 Link mẫu</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cam kết bảo vệ hình ảnh trẻ em -->
+                <label class="flex items-start gap-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 cursor-pointer">
+                    <input type="checkbox" required checked class="mt-0.5 accent-amber-600">
+                    <span>Tôi cam kết học liệu tuân thủ quy định chuyên môn và đảm bảo nguyên tắc bảo vệ quyền riêng tư, hình ảnh của trẻ mầm non.</span>
+                </label>
+
+                <div class="pt-2 flex flex-wrap justify-end gap-2 border-t border-slate-100">
+                    <button type="button" onclick="closeUploadModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 font-medium">Hủy bỏ</button>
+                    <button type="submit" onclick="document.getElementById('submitMode').value='draft'" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold">Lưu bản nháp</button>
+                    <button type="submit" onclick="document.getElementById('submitMode').value='submit'" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold shadow-sm flex items-center gap-1.5">
+                        <i data-lucide="send" class="w-4 h-4"></i> Gửi duyệt Tổ chuyên môn
+                    </button>
+                    <input type="hidden" id="submitMode" value="submit">
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: GHI CHÚ TRẢ VỀ GÓP Ý (FEEDBACK MODAL - THAY THẾ PROMPT)      -->
+    <!-- ===================================================================== -->
+    <div id="feedbackModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-5 space-y-4 fade-in">
+            <div class="flex items-center gap-2 text-rose-600 font-bold text-base">
+                <i data-lucide="message-square-warning" class="w-5 h-5"></i>
+                <span>Trả về kèm ghi chú góp ý chuyên môn</span>
+            </div>
+            <p class="text-xs text-slate-600">Nhập nội dung cần chỉnh sửa để giáo viên cập nhật lại gói học liệu:</p>
+            <textarea id="feedbackInput" rows="3" class="w-full p-3 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-rose-500" placeholder="VD: Đề nghị bổ sung thêm mục tiêu phát triển ngôn ngữ và kiểm tra lại phông chữ trên slide số 4..."></textarea>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeFeedbackModal()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50">Hủy</button>
+                <button onclick="confirmReturnResource()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Xác nhận trả về</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: CÀI ĐẶT CÁ NHÂN & ĐỔI MẬT KHẨU (USER SETTINGS)               -->
+    <!-- ===================================================================== -->
+    <div id="settingsModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden fade-in">
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="font-bold text-sm text-slate-800">Tài khoản Gmail & Đổi mật khẩu</h3>
+                <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-5 space-y-4 text-xs">
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-brand-50 border border-brand-100">
+                    <div class="w-10 h-10 rounded-full bg-brand-600 text-white font-bold flex items-center justify-center">G</div>
+                    <div>
+                        <div class="font-bold text-slate-800" id="setModalName">Tài khoản nội bộ</div>
+                        <div class="text-slate-500" id="setModalEmail">email@gmail.com</div>
+                        <span class="inline-block mt-1 px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded text-[10px] font-semibold" id="setModalRoleBadge">Đã xác thực</span>
+                    </div>
+                </div>
+
+                <!-- Form đổi mật khẩu chủ động -->
+                <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5">
+                    <div class="font-bold text-slate-800 flex items-center gap-1.5">
+                        <i data-lucide="key-round" class="w-3.5 h-3.5 text-amber-600"></i> Đổi mật khẩu đăng nhập
+                    </div>
+                    <input type="password" id="voluntaryOldPwd" placeholder="Mật khẩu hiện tại" class="w-full p-2 border border-slate-200 rounded-lg bg-white">
+                    <input type="password" id="voluntaryNewPwd" placeholder="Mật khẩu mới (tối thiểu 6 ký tự)" class="w-full p-2 border border-slate-200 rounded-lg bg-white">
+                    <input type="password" id="voluntaryConfirmPwd" placeholder="Xác nhận mật khẩu mới" class="w-full p-2 border border-slate-200 rounded-lg bg-white">
+                    <div id="voluntaryPwdMsg" class="hidden text-[11px] font-semibold"></div>
+                    <button type="button" onclick="handleVoluntaryPasswordChange()" class="w-full py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-lg transition">
+                        Cập nhật mật khẩu
+                    </button>
+                </div>
+
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Nhóm độ tuổi ưu tiên gợi ý khi đăng nhập</label>
+                    <select id="prefAgeSelect" class="w-full p-2.5 border border-slate-200 rounded-xl bg-white">
+                        <option value="">Hiển thị tất cả độ tuổi</option>
+                        <option value="2-3 tuổi">2–3 tuổi (Nhà trẻ)</option>
+                        <option value="3-4 tuổi">3–4 tuổi (Mẫu giáo bé)</option>
+                        <option value="4-5 tuổi" selected>4–5 tuổi (Mẫu giáo nhỡ)</option>
+                        <option value="5-6 tuổi">5–6 tuổi (Mẫu giáo lớn)</option>
+                    </select>
+                </div>
+                <div class="flex justify-between gap-2 pt-2">
+                    <button type="button" onclick="logoutUser()" class="px-3.5 py-2 bg-rose-50 text-rose-700 border border-rose-200 font-semibold rounded-xl hover:bg-rose-100">Đăng xuất</button>
+                    <button type="button" onclick="saveUserPreferences()" class="px-4 py-2 bg-brand-600 text-white font-semibold rounded-xl hover:bg-brand-700">Lưu cài đặt</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="hidden fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-xs font-medium flex items-center gap-2.5 z-50 border border-slate-700">
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toastMsg">Thao tác thành công</span>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // =========================================================================
+        // 1. HỆ THỐNG XÁC THỰC TÀI KHOẢN GMAIL & BẮT BUỘC ĐỔI MẬT KHẨU LẦN ĐẦU
+        // =========================================================================
+        const AUTH_USERS_STORAGE_KEY = "mamnon_gmail_auth_users_v1";
+        const AUTH_SESSION_STORAGE_KEY = "mamnon_gmail_current_session_v1";
+        const DEFAULT_INITIAL_PASSWORD = "123456@";
+
+        let pendingFirstLoginUserEmail = null;
+        let loggedInAccount = null;
+
+        function loadAuthUsers() {
+            try {
+                const raw = localStorage.getItem(AUTH_USERS_STORAGE_KEY);
+                if (!raw) {
+                    localStorage.setItem(AUTH_USERS_STORAGE_KEY, JSON.stringify(INITIAL_GMAIL_ACCOUNTS));
+                    return JSON.parse(JSON.stringify(INITIAL_GMAIL_ACCOUNTS));
+                }
+                const parsed = JSON.parse(raw);
+                // Đảm bảo 4 tài khoản bắt buộc luôn tồn tại trong danh sách
+                INITIAL_GMAIL_ACCOUNTS.forEach(initAcc => {
+                    if (!parsed.some(u => u.email.toLowerCase() === initAcc.email.toLowerCase())) {
+                        parsed.push({ ...initAcc });
+                    }
+                });
+                return parsed;
+            } catch (err) {
+                return JSON.parse(JSON.stringify(INITIAL_GMAIL_ACCOUNTS));
+            }
+        }
+
+        function saveAuthUsers(usersList) {
+            try {
+                localStorage.setItem(AUTH_USERS_STORAGE_KEY, JSON.stringify(usersList));
+            } catch (err) {
+                // Bỏ qua nếu trình duyệt chặn storage
+            }
+        }
+
+        function toggleInputVisibility(inputId) {
+            const inp = document.getElementById(inputId);
+            if (!inp) return;
+            inp.type = inp.type === "password" ? "text" : "password";
+        }
+
+        function quickFillLogin(email) {
+            document.getElementById("loginEmailInput").value = email;
+            const users = loadAuthUsers();
+            const found = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+            if (found && found.isFirstLogin) {
+                document.getElementById("loginPasswordInput").value = DEFAULT_INITIAL_PASSWORD;
+            } else {
+                document.getElementById("loginPasswordInput").value = "";
+                document.getElementById("loginPasswordInput").focus();
+            }
+            document.getElementById("loginErrorMsg").classList.add("hidden");
+        }
+
+        function handleGmailLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById("loginEmailInput").value.trim().toLowerCase();
+            const password = document.getElementById("loginPasswordInput").value;
+            const errBox = document.getElementById("loginErrorMsg");
+            const errText = document.getElementById("loginErrorText");
+
+            const users = loadAuthUsers();
+            const account = users.find(u => u.email.toLowerCase() === email);
+
+            if (!account) {
+                errText.textContent = "Địa chỉ Gmail này chưa được cấp quyền truy cập hệ thống.";
+                errBox.classList.remove("hidden");
+                return;
+            }
+
+            if (account.active === false) {
+                errText.textContent = "Tài khoản Gmail này hiện đang bị tạm khóa quyền truy cập.";
+                errBox.classList.remove("hidden");
+                return;
+            }
+
+            if (account.password !== password) {
+                errText.textContent = "Mật khẩu đăng nhập không chính xác. Vui lòng kiểm tra lại.";
+                errBox.classList.remove("hidden");
+                return;
+            }
+
+            errBox.classList.add("hidden");
+
+            // Kiểm tra điều kiện đăng nhập lần đầu -> Yêu cầu đổi mật khẩu ngay
+            if (account.isFirstLogin) {
+                pendingFirstLoginUserEmail = account.email;
+                document.getElementById("firstLoginUserEmail").textContent = account.email;
+                document.getElementById("firstLoginUserRole").textContent = account.roleTitle;
+                document.getElementById("loginStepBox").classList.add("hidden");
+                document.getElementById("forceChangePwdBox").classList.remove("hidden");
+                document.getElementById("changePwdErrorMsg").classList.add("hidden");
+                document.getElementById("newPwdInput").value = "";
+                document.getElementById("confirmPwdInput").value = "";
+                lucide.createIcons();
+                return;
+            }
+
+            completeLoginSuccess(account);
+        }
+
+        function handleFirstLoginPasswordChange(e) {
+            e.preventDefault();
+            const newPwd = document.getElementById("newPwdInput").value;
+            const confirmPwd = document.getElementById("confirmPwdInput").value;
+            const errBox = document.getElementById("changePwdErrorMsg");
+            const errText = document.getElementById("changePwdErrorText");
+
+            if (newPwd.length < 6) {
+                errText.textContent = "Mật khẩu mới phải có ít nhất 6 ký tự.";
+                errBox.classList.remove("hidden");
+                return;
+            }
+
+            if (newPwd === DEFAULT_INITIAL_PASSWORD) {
+                errText.textContent = "Mật khẩu mới không được trùng với mật khẩu mặc định (123456@).";
+                errBox.classList.remove("hidden");
+                return;
+            }
+
+            if (newPwd !== confirmPwd) {
+                errText.textContent = "Mật khẩu xác nhận chưa trùng khớp. Vui lòng nhập lại.";
+                errBox.classList.remove("hidden");
+                return;
+            }
+
+            const users = loadAuthUsers();
+            const idx = users.findIndex(u => u.email.toLowerCase() === (pendingFirstLoginUserEmail || "").toLowerCase());
+            if (idx === -1) return;
+
+            users[idx].password = newPwd;
+            users[idx].isFirstLogin = false;
+            saveAuthUsers(users);
+
+            errBox.classList.add("hidden");
+            pendingFirstLoginUserEmail = null;
+
+            auditLogs.unshift({
+                user: `${users[idx].email} (${users[idx].roleTitle})`,
+                action: "Hoàn tất đổi mật khẩu lần đầu và kích hoạt tài khoản",
+                time: "Vừa xong"
+            });
+
+            showToast("Đổi mật khẩu thành công! Đang đăng nhập vào hệ thống...");
+            completeLoginSuccess(users[idx]);
+        }
+
+        function cancelFirstLogin() {
+            pendingFirstLoginUserEmail = null;
+            document.getElementById("forceChangePwdBox").classList.add("hidden");
+            document.getElementById("loginStepBox").classList.remove("hidden");
+            document.getElementById("loginPasswordInput").value = "";
+        }
+
+        function completeLoginSuccess(account) {
+            loggedInAccount = account;
+            try {
+                sessionStorage.setItem(AUTH_SESSION_STORAGE_KEY, account.email);
+            } catch (err) {}
+
+            // Ẩn màn hình đăng nhập, hiển thị thanh phiên làm việc
+            document.getElementById("authOverlay").classList.add("hidden");
+            document.getElementById("sessionBanner").classList.remove("hidden");
+
+            document.getElementById("bannerEmail").textContent = account.email;
+            document.getElementById("bannerRoleTitle").textContent = `Chức vụ: ${account.roleTitle}`;
+
+            // Cập nhật thông tin hồ sơ trên Header và Modal cài đặt
+            document.getElementById("userAvatar").textContent = account.avatar || "GV";
+            document.getElementById("userNameDisplay").textContent = `${account.name} (${account.roleTitle})`;
+            document.getElementById("userRoleDisplay").textContent = account.email;
+            document.getElementById("setModalName").textContent = account.name;
+            document.getElementById("setModalEmail").textContent = account.email;
+            document.getElementById("setModalRoleBadge").textContent = `${account.roleTitle} • Đã xác thực`;
+
+            // Áp dụng phân quyền giao diện theo đúng chức vụ của tài khoản Gmail
+            applyAccountPermissions(account);
+            lucide.createIcons();
+        }
+
+        function applyAccountPermissions(account) {
+            currentRole = account.roleKey; // principal | leader | teacher
+
+            const showDept = (currentRole === "leader" || currentRole === "principal");
+            const showAdmin = (currentRole === "principal");
+
+            const navDept = document.getElementById("nav-department");
+            const navAdmin = document.getElementById("nav-admin");
+            const mobDept = document.getElementById("mob-department");
+            const mobAdmin = document.getElementById("mob-admin");
+
+            if (navDept) navDept.classList.toggle("hidden", !showDept);
+            if (mobDept) mobDept.classList.toggle("hidden", !showDept);
+            if (navAdmin) navAdmin.classList.toggle("hidden", !showAdmin);
+            if (mobAdmin) mobAdmin.classList.toggle("hidden", !showAdmin);
+
+            if (currentTab === "department" && !showDept) {
+                switchTab("repository");
+            } else if (currentTab === "admin" && !showAdmin) {
+                switchTab("repository");
+            } else {
+                switchTab(currentTab);
+            }
+
+            updateBadges();
+            refreshAllViews();
+        }
+
+        function logoutUser() {
+            loggedInAccount = null;
+            pendingFirstLoginUserEmail = null;
+            try {
+                sessionStorage.removeItem(AUTH_SESSION_STORAGE_KEY);
+            } catch (err) {}
+
+            closeSettingsModal();
+            document.getElementById("sessionBanner").classList.add("hidden");
+            document.getElementById("forceChangePwdBox").classList.add("hidden");
+            document.getElementById("loginStepBox").classList.remove("hidden");
+            document.getElementById("gmailLoginForm").reset();
+            document.getElementById("loginErrorMsg").classList.add("hidden");
+            document.getElementById("authOverlay").classList.remove("hidden");
+            showToast("Đã đăng xuất khỏi tài khoản Gmail.");
+            lucide.createIcons();
+        }
+
+        function openChangePasswordModal() {
+            openSettingsModal();
+            setTimeout(() => {
+                const inp = document.getElementById("voluntaryOldPwd");
+                if (inp) inp.focus();
+            }, 100);
+        }
+
+        const INITIAL_GMAIL_ACCOUNTS = [
+            {
+                email: "hoangthutra.vq.ls@gmail.com",
+                name: "Hoàng Thu Trà",
+                roleTitle: "Hiệu trưởng",
+                roleKey: "principal", // Quyền cao nhất: Ban Giám hiệu
+                avatar: "HT",
+                group: "Ban Giám hiệu • Hiệu trưởng",
+                password: DEFAULT_INITIAL_PASSWORD,
+                isFirstLogin: true,
+                active: true
+            },
+            {
+                email: "thuhoangls1988@gmail.com",
+                name: "Thu Hoàng",
+                roleTitle: "Hiệu phó",
+                roleKey: "principal", // Quyền Ban Giám hiệu
+                avatar: "TH",
+                group: "Ban Giám hiệu • Hiệu phó",
+                password: DEFAULT_INITIAL_PASSWORD,
+                isFirstLogin: true,
+                active: true
+            },
+            {
+                email: "hoangdangmnk46b@gmail.com",
+                name: "Hoàng Đăng",
+                roleTitle: "Tổ trưởng chuyên môn",
+                roleKey: "leader", // Quyền Tổ trưởng chuyên môn
+                avatar: "HĐ",
+                group: "Tổ chuyên môn",
+                password: DEFAULT_INITIAL_PASSWORD,
+                isFirstLogin: true,
+                active: true
+            },
+            {
+                email: "kieubeo1994@gmail.com",
+                name: "Kiều Béo",
+                roleTitle: "Giáo viên",
+                roleKey: "teacher", // Quyền Giáo viên
+                avatar: "KB",
+                group: "Giáo viên",
+                password: DEFAULT_INITIAL_PASSWORD,
+                isFirstLogin: true,
+                active: true
+            }
+        ];
+
+        // =========================================================================
+        // 2. DỮ LIỆU CHỦ ĐỀ, LĨNH VỰC & KHO HỌC LIỆU CHÍNH THỨC
+        // =========================================================================
+        const TOPICS = [
+            "Trường mầm non", "Bản thân", "Gia đình", "Nghề nghiệp", "Động vật",
+            "Tết và mùa xuân", "Thực vật", "Giao thông", "Nước & hiện tượng tự nhiên", "Quê hương - Đất nước - Bác Hồ"
+        ];
+
+        const TOPIC_STYLES = [
+            { icon: "school", bg: "bg-sky-100", border: "border-sky-300", text: "text-sky-900", iconColor: "text-sky-600", ring: "ring-sky-500" },
+            { icon: "smile", bg: "bg-amber-100", border: "border-amber-300", text: "text-amber-950", iconColor: "text-amber-600", ring: "ring-amber-500" },
+            { icon: "home", bg: "bg-rose-100", border: "border-rose-300", text: "text-rose-950", iconColor: "text-rose-600", ring: "ring-rose-500" },
+            { icon: "briefcase", bg: "bg-indigo-100", border: "border-indigo-300", text: "text-indigo-950", iconColor: "text-indigo-600", ring: "ring-indigo-500" },
+            { icon: "paw-print", bg: "bg-emerald-100", border: "border-emerald-300", text: "text-emerald-950", iconColor: "text-emerald-600", ring: "ring-emerald-500" },
+            { icon: "sparkles", bg: "bg-red-100", border: "border-red-300", text: "text-red-950", iconColor: "text-red-600", ring: "ring-red-500" },
+            { icon: "sprout", bg: "bg-lime-100", border: "border-lime-300", text: "text-lime-950", iconColor: "text-lime-600", ring: "ring-lime-600" },
+            { icon: "car", bg: "bg-cyan-100", border: "border-cyan-300", text: "text-cyan-950", iconColor: "text-cyan-600", ring: "ring-cyan-600" },
+            { icon: "cloud-rain", bg: "bg-teal-100", border: "border-teal-300", text: "text-teal-950", iconColor: "text-teal-600", ring: "ring-teal-600" },
+            { icon: "flag", bg: "bg-orange-100", border: "border-orange-300", text: "text-orange-950", iconColor: "text-orange-600", ring: "ring-orange-600" }
+        ];
+
+        const DOMAIN_META = [
+            { name: "Phát triển thể chất", short: "Kho Thể chất", icon: "dumbbell", badgeBg: "bg-emerald-100 text-emerald-900 border-emerald-300" },
+            { name: "Phát triển nhận thức", short: "Kho Nhận thức", icon: "brain", badgeBg: "bg-sky-100 text-sky-900 border-sky-300" },
+            { name: "Phát triển ngôn ngữ", short: "Kho Ngôn ngữ", icon: "message-circle", badgeBg: "bg-amber-100 text-amber-900 border-amber-300" },
+            { name: "Tình cảm, kỹ năng xã hội", short: "Kho TC - KNXH", icon: "heart-handshake", badgeBg: "bg-rose-100 text-rose-900 border-rose-300" },
+            { name: "Phát triển thẩm mỹ", short: "Kho Thẩm mỹ", icon: "palette", badgeBg: "bg-purple-100 text-purple-900 border-purple-300" }
+        ];
+
+        const DOMAINS = [
+            "Phát triển thể chất",
+            "Phát triển nhận thức",
+            "Phát triển ngôn ngữ",
+            "Tình cảm, kỹ năng xã hội",
+            "Phát triển thẩm mỹ"
+        ];
+
+        const AGES = ["2-3 tuổi", "3-4 tuổi", "4-5 tuổi", "5-6 tuổi"];
+
+        // Kho dữ liệu Gói học liệu chính thức (trống, sẵn sàng tải học liệu thực tế)
+        let resources = [];
+
+        // =========================================================================
+        // 3. TRẠNG THÁI HỆ THỐNG & KHỞI TẠO
+        // =========================================================================
+        let currentRole = "teacher"; // teacher | leader | principal
+        let currentTab = "repository";
+        let currentMySubTab = "created";
+        let currentAdminSubTab = "approval";
+        let activeQuickFilter = "";
+        let selectedTreeAge = "";
+        let selectedTreeTopic = "";
+        let currentModalResource = null;
+        let currentPreviewFileIndex = 0;
+        let pendingReturnResourceId = null;
+        let selectedUploadFiles = [];
+
+        let notifications = [
+            { text: "Chào mừng đến với Kho học liệu trường Mầm non Điềm He.", time: "Vừa xong", unread: true }
+        ];
+
+        let auditLogs = [
+            { user: "Hệ thống", action: "Khởi tạo Kho học liệu chính thức trường Mầm non Điềm He", time: "Hôm nay" }
+        ];
+
+        window.onload = function() {
+            loadAuthUsers();
+            renderTopicCards();
+            renderFolderTree();
+            renderNotifications();
+
+            // Kiểm tra nếu đang có phiên đăng nhập trong tab hiện tại
+            try {
+                const savedSessionEmail = sessionStorage.getItem(AUTH_SESSION_STORAGE_KEY);
+                if (savedSessionEmail) {
+                    const users = loadAuthUsers();
+                    const found = users.find(u => u.email.toLowerCase() === savedSessionEmail.toLowerCase());
+                    if (found && !found.isFirstLogin && found.active !== false) {
+                        completeLoginSuccess(found);
+                        return;
+                    }
+                }
+            } catch (err) {}
+
+            lucide.createIcons();
+        };
+
+        function switchTab(tabName) {
+            const showDept = (currentRole === "leader" || currentRole === "principal");
+            const showAdmin = (currentRole === "principal");
+
+            if (tabName === "department" && !showDept) tabName = "repository";
+            if (tabName === "admin" && !showAdmin) tabName = "repository";
+
+            currentTab = tabName;
+
+            ["repository", "my-resources", "department", "admin"].forEach(t => {
+                const view = document.getElementById(`view-${t}`);
+                if (view) view.classList.toggle("hidden", t !== tabName);
+
+                const deskBtn = document.getElementById(`nav-${t}`);
+                if (deskBtn) {
+                    if (t === tabName) {
+                        deskBtn.className = "h-full px-4 rounded-lg flex items-center gap-2 text-sm bg-amber-200 text-amber-950 hover:bg-amber-300 transition tab-active relative";
+                    } else {
+                        deskBtn.className = "h-full px-4 rounded-lg flex items-center gap-2 text-sm bg-amber-50 text-amber-900 hover:bg-amber-100 transition relative";
+                    }
+                }
+
+                const mobBtn = document.getElementById(`mob-${t}`);
+                if (mobBtn) {
+                    if (t === tabName) {
+                        mobBtn.className = "flex-1 py-2 px-3 rounded-lg text-xs font-bold text-center whitespace-nowrap bg-amber-200 border border-amber-400 text-amber-950";
+                    } else {
+                        mobBtn.className = "flex-1 py-2 px-3 rounded-lg text-xs font-medium text-center whitespace-nowrap bg-amber-100/80 text-amber-900";
+                    }
+                }
+            });
+
+            refreshAllViews();
+            lucide.createIcons();
+        }
+
+        function updateBadges() {
+            const deptPendingCount = resources.filter(r => r.status === "pending_dept").length;
+            const bghPendingCount = resources.filter(r => r.status === "pending_bgh").length;
+            const approvedCount = resources.filter(r => r.status === "approved").length;
+            const activeUsersCount = loadAuthUsers().filter(u => u.active !== false).length;
+
+            const badgeDept = document.getElementById("badge-dept");
+            const badgeAdmin = document.getElementById("badge-admin");
+            const deptStat = document.getElementById("deptPendingStat");
+            const kpiApproved = document.getElementById("kpi-approved");
+            const kpiPendingBgh = document.getElementById("kpi-pending-bgh");
+            const kpiUsers = document.getElementById("kpi-users");
+
+            if (badgeDept) badgeDept.textContent = deptPendingCount;
+            if (badgeAdmin) badgeAdmin.textContent = bghPendingCount;
+            if (deptStat) deptStat.textContent = deptPendingCount;
+            if (kpiApproved) kpiApproved.textContent = approvedCount;
+            if (kpiPendingBgh) kpiPendingBgh.textContent = bghPendingCount;
+            if (kpiUsers) kpiUsers.textContent = activeUsersCount;
+        }
+
+        function refreshAllViews() {
+            applyFilters();
+            renderMyResources();
+            if (currentRole === "leader" || currentRole === "principal") {
+                renderDepartmentReview();
+            }
+            if (currentRole === "principal") {
+                renderAdminDashboard();
+            }
+            lucide.createIcons();
+        }
+
+        function renderTopicCards() {
+            const grid = document.getElementById("topicCardGrid");
+            if (!grid) return;
+            const currentTopic = document.getElementById("filterTopic")?.value || "";
+            const labelEl = document.getElementById("selectedTopicLabel");
+            if (labelEl) {
+                labelEl.textContent = currentTopic ? `Đang vào kho chủ đề: ${currentTopic}` : "Đang xem: Tất cả 10 chủ đề";
+            }
+
+            grid.innerHTML = TOPICS.map((topic, idx) => {
+                const st = TOPIC_STYLES[idx % TOPIC_STYLES.length];
+                const count = resources.filter(r => r.status === "approved" && r.topic === topic).length;
+                const isSelected = currentTopic === topic;
+                return `
+                    <button type="button" onclick="enterTopicWarehouse('${topic.replace(/'/g, "\\'")}')"
+                        class="text-left p-3 rounded-xl border ${st.bg} ${st.border} ${st.text} transition transform hover:-translate-y-0.5 hover:shadow-md flex items-center gap-2.5 ${isSelected ? `ring-2 ${st.ring} shadow-sm font-bold` : 'font-semibold'}">
+                        <div class="w-8 h-8 rounded-lg bg-white/85 flex items-center justify-center shrink-0 shadow-sm ${st.iconColor}">
+                            <i data-lucide="${st.icon}" class="w-4 h-4"></i>
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="text-xs leading-tight truncate">${topic}</div>
+                            <div class="text-[10px] opacity-80 mt-0.5">${count} gói học liệu</div>
+                        </div>
+                    </button>
+                `;
+            }).join("");
+            lucide.createIcons();
+        }
+
+        function enterTopicWarehouse(topic) {
+            const topicSelect = document.getElementById("filterTopic");
+            if (topicSelect.value === topic) {
+                topicSelect.value = "";
+                selectedTreeTopic = "";
+            } else {
+                topicSelect.value = topic;
+                selectedTreeTopic = topic;
+            }
+            applyFilters();
+            renderTopicCards();
+            const target = document.getElementById("resourceGrid");
+            if (target) {
+                target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+        }
+
+        function renderFolderTree() {
+            const treeEl = document.getElementById("folderTree");
+            if (!treeEl) return;
+            const currentDomain = document.getElementById("filterDomain")?.value || "";
+
+            treeEl.innerHTML = DOMAIN_META.map((dom, dIdx) => {
+                const isDomainActive = currentDomain === dom.name;
+                return `
+                    <div class="border border-slate-100 rounded-xl overflow-hidden bg-slate-50/60">
+                        <button type="button" onclick="selectDomainWarehouse('${dom.name.replace(/'/g, "\\'")}')"
+                            class="w-full px-2.5 py-2 flex items-center justify-between text-left font-bold transition ${isDomainActive ? 'bg-sky-100 text-sky-950' : 'hover:bg-amber-50 text-slate-800'}">
+                            <span class="flex items-center gap-1.5 min-w-0">
+                                <i data-lucide="${dom.icon}" class="w-3.5 h-3.5 text-sky-600 shrink-0"></i>
+                                <span class="truncate">${dIdx + 1}. ${dom.name}</span>
+                            </span>
+                            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                        </button>
+                        <div class="px-2 pb-2 pt-1 space-y-1 bg-white">
+                            ${AGES.map(age => {
+                                const isAgeActive = selectedTreeAge === age && isDomainActive;
+                                return `
+                                    <button type="button" onclick="selectDomainAndAge('${dom.name.replace(/'/g, "\\'")}', '${age}')"
+                                        class="w-full px-2 py-1 rounded-lg text-left text-[11px] flex items-center justify-between transition ${isAgeActive ? 'bg-amber-100 text-amber-950 font-bold' : 'text-slate-600 hover:bg-sky-50'}">
+                                        <span>• Nhóm ${age}</span>
+                                        <span class="text-[10px] text-slate-400">${resources.filter(r => r.status === 'approved' && r.domain === dom.name && r.age === age).length}</span>
+                                    </button>
+                                `;
+                            }).join("")}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+            lucide.createIcons();
+        }
+
+        function selectDomainWarehouse(domainName) {
+            const domSelect = document.getElementById("filterDomain");
+            domSelect.value = domSelect.value === domainName ? "" : domainName;
+            selectedTreeAge = "";
+            applyFilters();
+            renderFolderTree();
+        }
+
+        function selectDomainAndAge(domainName, age) {
+            document.getElementById("filterDomain").value = domainName;
+            document.getElementById("filterAge").value = age;
+            selectedTreeAge = age;
+            applyFilters();
+            renderFolderTree();
+        }
+
+        function applyFilters() {
+            const keyword = (document.getElementById("searchInput")?.value || "").toLowerCase().trim();
+            const age = document.getElementById("filterAge")?.value || "";
+            const domain = document.getElementById("filterDomain")?.value || "";
+            const topic = document.getElementById("filterTopic")?.value || "";
+            const format = document.getElementById("filterFormat")?.value || "";
+            const sortBy = document.getElementById("sortSelect")?.value || "newest";
+
+            let list = resources.filter(r => r.status === "approved");
+
+            if (keyword) {
+                list = list.filter(r =>
+                    r.title.toLowerCase().includes(keyword) ||
+                    r.desc.toLowerCase().includes(keyword) ||
+                    r.topic.toLowerCase().includes(keyword) ||
+                    r.domain.toLowerCase().includes(keyword) ||
+                    r.author.toLowerCase().includes(keyword)
+                );
+            }
+            if (age) list = list.filter(r => r.age === age);
+            if (domain) list = list.filter(r => r.domain === domain);
+            if (topic) list = list.filter(r => r.topic === topic);
+            if (format) list = list.filter(r => r.files.some(f => f.type === format));
+            if (activeQuickFilter === "featured") list = list.filter(r => r.featured);
+            if (activeQuickFilter === "corner") list = list.filter(r => r.isCorner);
+
+            if (sortBy === "popular") {
+                list.sort((a, b) => (b.downloads || 0) - (a.downloads || 0));
+            } else if (sortBy === "featured") {
+                list.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+            }
+
+            const hasFilter = keyword || age || domain || topic || format || activeQuickFilter;
+            const resetBtn = document.getElementById("btnResetFilter");
+            if (resetBtn) resetBtn.classList.toggle("hidden", !hasFilter);
+
+            renderTopicCards();
+            renderFolderTree();
+
+            const grid = document.getElementById("resourceGrid");
+            const emptyState = document.getElementById("emptyState");
+            const countEl = document.getElementById("resultCount");
+            if (countEl) countEl.textContent = list.length;
+
+            if (!grid || !emptyState) return;
+            if (list.length === 0) {
+                grid.innerHTML = "";
+                emptyState.classList.remove("hidden");
+                return;
+            }
+            emptyState.classList.add("hidden");
+
+            grid.innerHTML = list.map(r => {
+                const domMeta = DOMAIN_META.find(d => d.name === r.domain) || DOMAIN_META[0];
+                const tIdx = Math.max(0, TOPICS.indexOf(r.topic));
+                const tStyle = TOPIC_STYLES[tIdx % TOPIC_STYLES.length];
+                return `
+                    <article class="bg-white rounded-2xl border border-slate-200 hover:border-sky-400 shadow-sm hover:shadow-md transition p-4 flex flex-col justify-between gap-3">
+                        <div class="space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-1.5">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${domMeta.badgeBg}">${domMeta.short}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${tStyle.bg} ${tStyle.border} ${tStyle.text} inline-flex items-center gap-1">
+                                    <i data-lucide="${tStyle.icon}" class="w-3 h-3 ${tStyle.iconColor}"></i> ${r.topic}
+                                </span>
+                            </div>
+                            <div class="flex items-center gap-2 text-[11px] text-slate-500">
+                                <span class="px-2 py-0.5 rounded bg-sky-50 text-sky-800 font-semibold">${r.age}</span>
+                                <span>•</span>
+                                <span class="truncate">${r.author}</span>
+                            </div>
+                            <h3 class="font-bold text-base text-slate-900 leading-snug">${r.title}</h3>
+                            <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">${r.desc}</p>
+                            <div class="flex flex-wrap gap-1.5 pt-1">
+                                ${r.files.map(f => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px]">${getFileIconBadge(f.type)} ${f.name}</span>`).join("")}
+                            </div>
+                        </div>
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-3 text-[11px] text-slate-500">
+                                <span class="inline-flex items-center gap-1"><i data-lucide="download" class="w-3.5 h-3.5"></i> ${r.downloads || 0}</span>
+                                <button type="button" onclick="togglePinResource('${r.id}')" class="inline-flex items-center gap-1 ${r.pinned ? 'text-amber-600 font-bold' : 'hover:text-amber-600'}" title="Ghim vào tủ tuần dạy">
+                                    <i data-lucide="pin" class="w-3.5 h-3.5"></i> ${r.pinned ? 'Đã ghim' : 'Ghim'}
+                                </button>
+                            </div>
+                            <button type="button" onclick="openPreviewModal('${r.id}')" class="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition flex items-center gap-1.5">
+                                <i data-lucide="eye" class="w-3.5 h-3.5"></i> Xem & Tải
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+            lucide.createIcons();
+        }
+
+        function quickFilter(type) {
+            activeQuickFilter = activeQuickFilter === type ? "" : type;
+            applyFilters();
+        }
+
+        function resetFilters() {
+            document.getElementById("searchInput").value = "";
+            document.getElementById("filterAge").value = "";
+            document.getElementById("filterDomain").value = "";
+            document.getElementById("filterTopic").value = "";
+            document.getElementById("filterFormat").value = "";
+            activeQuickFilter = "";
+            selectedTreeAge = "";
+            selectedTreeTopic = "";
+            applyFilters();
+        }
+
+        function togglePinResource(id) {
+            const item = resources.find(r => r.id === id);
+            if (!item) return;
+            item.pinned = !item.pinned;
+            showToast(item.pinned ? "Đã ghim học liệu vào Tủ tuần dạy của bạn." : "Đã bỏ ghim học liệu khỏi Tủ tuần dạy.");
+            refreshAllViews();
+        }
+
+        function getFileIconBadge(type) {
+            const icons = {
+                doc: '<i data-lucide="file-text" class="w-3.5 h-3.5 text-sky-600"></i>',
+                ppt: '<i data-lucide="presentation" class="w-3.5 h-3.5 text-amber-600"></i>',
+                img: '<i data-lucide="image" class="w-3.5 h-3.5 text-emerald-600"></i>',
+                audio: '<i data-lucide="music" class="w-3.5 h-3.5 text-purple-600"></i>',
+                video: '<i data-lucide="video" class="w-3.5 h-3.5 text-rose-600"></i>',
+                link: '<i data-lucide="link" class="w-3.5 h-3.5 text-cyan-600"></i>'
+            };
+            return icons[type] || '<i data-lucide="file" class="w-3.5 h-3.5 text-slate-500"></i>';
+        }
+
+        function openPreviewModal(id) {
+            const res = resources.find(r => r.id === id);
+            if (!res) return;
+            currentModalResource = res;
+            currentPreviewFileIndex = 0;
+
+            document.getElementById("modalTitle").textContent = res.title;
+            document.getElementById("modalMeta").textContent = `${res.domain} • Chủ đề: ${res.topic} • Độ tuổi: ${res.age} • Tác giả: ${res.author}`;
+            document.getElementById("modalDesc").textContent = res.desc;
+            document.getElementById("modalFileCount").textContent = res.files.length;
+            document.getElementById("modalBadges").innerHTML = `
+                ${getStatusBadge(res.status)}
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-900">${res.domain}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900">${res.topic}</span>
+            `;
+
+            renderModalFileList();
+            renderPreviewFile(0);
+
+            const reviewFooter = document.getElementById("modalReviewFooter");
+            const reviewActions = document.getElementById("modalReviewActions");
+            if (res.status === "pending_dept" && (currentRole === "leader" || currentRole === "principal")) {
+                reviewFooter.classList.remove("hidden");
+                reviewActions.innerHTML = `
+                    <button type="button" onclick="openFeedbackModal('${res.id}')" class="px-3 py-1.5 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold hover:bg-rose-200">Trả về góp ý</button>
+                    <button type="button" onclick="approveDept('${res.id}'); closePreviewModal();" class="px-3.5 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold hover:bg-sky-700">Duyệt chuyển BGH</button>
+                `;
+            } else if (res.status === "pending_bgh" && currentRole === "principal") {
+                reviewFooter.classList.remove("hidden");
+                reviewActions.innerHTML = `
+                    <button type="button" onclick="openFeedbackModal('${res.id}')" class="px-3 py-1.5 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold hover:bg-rose-200">Yêu cầu sửa</button>
+                    <button type="button" onclick="approveBgh('${res.id}'); closePreviewModal();" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">Phê duyệt xuất bản</button>
+                `;
+            } else {
+                reviewFooter.classList.add("hidden");
+            }
+
+            document.getElementById("previewModal").classList.remove("hidden");
+            lucide.createIcons();
+        }
+
+        function closePreviewModal() {
+            document.getElementById("previewModal").classList.add("hidden");
+            currentModalResource = null;
+        }
+
+        function renderModalFileList() {
+            if (!currentModalResource) return;
+            document.getElementById("modalFileList").innerHTML = currentModalResource.files.map((f, idx) => `
+                <button type="button" onclick="renderPreviewFile(${idx})" class="w-full text-left p-2.5 rounded-xl border transition flex items-center justify-between gap-2 text-xs ${idx === currentPreviewFileIndex ? 'bg-sky-50 border-sky-400 font-bold text-sky-950' : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-700'}">
+                    <span class="flex items-center gap-2 truncate">${getFileIconBadge(f.type)} <span class="truncate">${f.name}</span></span>
+                    <span class="text-[10px] text-slate-400 shrink-0">${f.size || 'Liên kết'}</span>
+                </button>
+            `).join("");
+            lucide.createIcons();
+        }
+
+        function renderPreviewFile(index) {
+            if (!currentModalResource) return;
+            currentPreviewFileIndex = index;
+            renderModalFileList();
+            const f = currentModalResource.files[index];
+            const canvas = document.getElementById("previewCanvas");
+            document.getElementById("previewPaneTitle").innerHTML = `<i data-lucide="eye" class="w-4 h-4 text-sky-600"></i> Xem trước: ${f.name}`;
+
+            if (f.type === "doc") {
+                canvas.innerHTML = `<pre class="whitespace-pre-wrap font-serif text-xs sm:text-sm text-slate-800 bg-white p-4 rounded-xl border border-slate-200 max-h-64 overflow-y-auto leading-relaxed">${f.previewText || "Bản xem trước tài liệu giáo án/phiếu học tập."}</pre>`;
+            } else if (f.type === "link") {
+                const statusBadge = f.linkOk === false
+                    ? `<div class="mb-2 px-3 py-1.5 rounded-lg bg-rose-100 text-rose-800 text-xs font-semibold">⚠️ Cảnh báo Link Health Check: Liên kết cần kiểm tra quyền truy cập.</div>`
+                    : `<div class="mb-2 px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-semibold">✓ Liên kết hợp lệ</div>`;
+                canvas.innerHTML = `<div class="text-center space-y-2">${statusBadge}<p class="text-xs text-slate-600 break-all">${f.url}</p><a href="${f.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold hover:bg-sky-700">Mở liên kết ngoài <i data-lucide="external-link" class="w-3.5 h-3.5"></i></a></div>`;
+            } else {
+                canvas.innerHTML = `<div class="text-center space-y-2"><div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center mx-auto">${getFileIconBadge(f.type)}</div><div class="font-bold text-sm text-slate-800">${f.name}</div><div class="text-xs text-slate-500">Định dạng sẵn sàng tải về máy (${f.size || f.duration || 'Gói tài nguyên'})</div></div>`;
+            }
+            lucide.createIcons();
+        }
+
+        function triggerBrowserDownload(filename, contentText, objectUrl) {
+            const a = document.createElement("a");
+            if (objectUrl) {
+                a.href = objectUrl;
+            } else {
+                const blob = new Blob([contentText], { type: "text/plain;charset=utf-8" });
+                a.href = URL.createObjectURL(blob);
+            }
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        function downloadSingleFile() {
+            if (!currentModalResource) return;
+            const f = currentModalResource.files[currentPreviewFileIndex];
+            if (!f) return;
+            currentModalResource.downloads = (currentModalResource.downloads || 0) + 1;
+            triggerBrowserDownload(f.name, f.previewText || `${currentModalResource.title}\nTệp: ${f.name}`, f.objectUrl);
+            showToast(`Đang tải tệp "${f.name}"...`);
+            applyFilters();
+        }
+
+        function downloadBundleZip() {
+            if (!currentModalResource) return;
+            currentModalResource.downloads = (currentModalResource.downloads || 0) + 1;
+            const bundleSummary = `GÓI HỌC LIỆU: ${currentModalResource.title}\nĐộ tuổi: ${currentModalResource.age} | Lĩnh vực: ${currentModalResource.domain} | Chủ đề: ${currentModalResource.topic}\nMô tả: ${currentModalResource.desc}\nDanh sách tệp:\n${currentModalResource.files.map(x => "- " + x.name).join("\n")}`;
+            triggerBrowserDownload(`${currentModalResource.id}_Tron_bo_hoc_lieu.txt`, bundleSummary);
+            showToast(`Đã tải trọn bộ gói học liệu "${currentModalResource.title}"!`);
+            applyFilters();
+        }
+
+        // =========================================================================
+        // 6. TẢI HỌC LIỆU MỚI & ĐÍNH KÈM TỆP
+        // =========================================================================
+        function openUploadModal() {
+            selectedUploadFiles = [];
+            renderAttachedFilesList();
+            setupDropZoneEvents();
+            document.getElementById("uploadModal").classList.remove("hidden");
+            lucide.createIcons();
+        }
+
+        function closeUploadModal() {
+            document.getElementById("uploadModal").classList.add("hidden");
+        }
+
+        function setupDropZoneEvents() {
+            const dropZone = document.getElementById("dropZone");
+            if (!dropZone || dropZone.dataset.bound) return;
+            dropZone.dataset.bound = "true";
+
+            ["dragenter", "dragover"].forEach(evt => {
+                dropZone.addEventListener(evt, e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropZone.classList.add("bg-sky-100", "border-sky-500");
+                });
+            });
+
+            ["dragleave", "drop"].forEach(evt => {
+                dropZone.addEventListener(evt, e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropZone.classList.remove("bg-sky-100", "border-sky-500");
+                });
+            });
+
+            dropZone.addEventListener("drop", e => {
+                const files = Array.from(e.dataTransfer.files || []);
+                addFilesToUploadList(files);
+            });
+        }
+
+        function handleFilesSelected(e) {
+            const files = Array.from(e.target.files || []);
+            addFilesToUploadList(files);
+            e.target.value = "";
+        }
+
+        function detectFileType(fileName) {
+            const ext = (fileName.split(".").pop() || "").toLowerCase();
+            if (["doc", "docx", "pdf"].includes(ext)) return "doc";
+            if (["ppt", "pptx", "zip"].includes(ext)) return "ppt";
+            if (["jpg", "jpeg", "png", "webp"].includes(ext)) return "img";
+            if (["mp3", "wav", "m4a", "ogg"].includes(ext)) return "audio";
+            if (["mp4", "mov", "avi", "webm"].includes(ext)) return "video";
+            return "doc";
+        }
+
+        function formatFileSize(bytes) {
+            if (!bytes || bytes === 0) return "0 KB";
+            if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+            return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+        }
+
+        function addFilesToUploadList(files) {
+            files.forEach(file => {
+                const type = detectFileType(file.name);
+                const objectUrl = URL.createObjectURL(file);
+                selectedUploadFiles.push({
+                    type,
+                    name: file.name,
+                    size: formatFileSize(file.size),
+                    objectUrl,
+                    previewText: type === "doc" ? `Tệp đính kèm: ${file.name}\nDung lượng: ${formatFileSize(file.size)}\n\nSẵn sàng xem trước và tải xuống trực tiếp từ gói học liệu.` : undefined
+                });
+            });
+            renderAttachedFilesList();
+            showToast(`Đã đính kèm ${files.length} tệp tài liệu.`);
+        }
+
+        function removeAttachedFile(index) {
+            const removed = selectedUploadFiles.splice(index, 1)[0];
+            if (removed && removed.objectUrl) URL.revokeObjectURL(removed.objectUrl);
+            renderAttachedFilesList();
+        }
+
+        function renderAttachedFilesList() {
+            const container = document.getElementById("attachedFilesPreview");
+            if (!container) return;
+            if (selectedUploadFiles.length === 0) {
+                container.innerHTML = "";
+                return;
+            }
+            container.innerHTML = selectedUploadFiles.map((f, idx) => `
+                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-sky-200 text-xs">
+                    <div class="flex items-center gap-2 min-w-0">
+                        ${getFileIconBadge(f.type)}
+                        <span class="font-semibold text-slate-800 truncate">${f.name}</span>
+                        <span class="text-[11px] text-slate-400 shrink-0">(${f.size})</span>
+                    </div>
+                    <button type="button" onclick="removeAttachedFile(${idx})" class="text-rose-500 hover:text-rose-700 p-1 rounded" title="Xóa tệp">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            `).join("");
+            lucide.createIcons();
+        }
+
+        function handleCreateResource(e) {
+            e.preventDefault();
+            const title = document.getElementById("upTitle").value.trim();
+            const age = document.getElementById("upAge").value;
+            const domain = document.getElementById("upDomain").value;
+            const topic = document.getElementById("upTopic").value;
+            const desc = document.getElementById("upDesc").value.trim() || "Gói học liệu được thiết kế theo chương trình giáo dục mầm non, đầy đủ tài nguyên giảng dạy trên lớp.";
+            const mode = document.getElementById("submitMode").value;
+            const externalLink = document.getElementById("upExternalLink").value.trim();
+
+            const checkedTypes = Array.from(document.querySelectorAll('input[name="upFiles"]:checked')).map(cb => cb.value);
+
+            const fileTemplates = {
+                doc: { type: "doc", name: "Giao_an_chi_tiet.docx", size: "480 KB", previewText: `GIÁO ÁN HOẠT ĐỘNG HỌC\nTên đề tài: ${title}\nĐộ tuổi: ${age} | Lĩnh vực: ${domain}\n\nI. Mục tiêu:\n${desc}` },
+                ppt: { type: "ppt", name: "Bai_giang_dien_tu.pptx", size: "5.1 MB", slides: 12 },
+                img: { type: "img", name: "Bo_tranh_minh_hoa.zip", size: "8.4 MB", count: 6 },
+                audio: { type: "audio", name: "Am_thanh_minh_hoa.mp3", size: "2.9 MB", duration: "02:45" },
+                video: { type: "video", name: "Video_huong_dan.mp4", size: "15.2 MB", duration: "01:50" },
+                link: { type: "link", name: "Tài nguyên tương tác mở rộng", url: "https://wordwall.net/resource/mam-non", linkOk: true }
+            };
+
+            const bundleFiles = [...selectedUploadFiles];
+            if (externalLink) {
+                bundleFiles.push({
+                    type: "link",
+                    name: "Liên kết tài liệu đính kèm",
+                    url: externalLink,
+                    linkOk: true
+                });
+            }
+            if (bundleFiles.length === 0) {
+                const fallbackTypes = checkedTypes.length > 0 ? checkedTypes : ["doc"];
+                fallbackTypes.forEach(t => bundleFiles.push(fileTemplates[t]));
+            }
+
+            const authorLabel = loggedInAccount ? `${loggedInAccount.name} (${loggedInAccount.email})` : document.getElementById("userNameDisplay").textContent;
+            const roleLabel = loggedInAccount ? loggedInAccount.roleTitle : "Giáo viên";
+            const newStatus = mode === "draft" ? "draft" : (currentRole === "principal" ? "approved" : (currentRole === "leader" ? "pending_bgh" : "pending_dept"));
+
+            const newItem = {
+                id: "RES-0" + (resources.length + 1),
+                title,
+                age,
+                domain,
+                topic,
+                author: authorLabel,
+                authorRole: roleLabel,
+                date: "Hôm nay",
+                status: newStatus,
+                featured: false,
+                isCorner: false,
+                downloads: 0,
+                pinned: false,
+                desc,
+                files: bundleFiles
+            };
+
+            resources.unshift(newItem);
+            selectedUploadFiles = [];
+            renderAttachedFilesList();
+            auditLogs.unshift({
+                user: authorLabel,
+                action: `Tải lên gói học liệu "${title}" (${bundleFiles.length} tệp/liên kết)`,
+                time: "Vừa xong"
+            });
+
+            closeUploadModal();
+            document.getElementById("uploadForm").reset();
+            updateBadges();
+            refreshAllViews();
+
+            if (newStatus === "approved") {
+                showToast(`${roleLabel} đã xuất bản trực tiếp học liệu vào Kho dùng chung!`);
+            } else if (newStatus === "draft") {
+                showToast("Đã lưu bản nháp vào mục Học liệu của tôi.");
+                switchTab("my-resources");
+            } else {
+                showToast("Đã tải lên và gửi gói học liệu thành công!");
+                switchTab("my-resources");
+            }
+        }
+
+        // =========================================================================
+        // 7. HỌC LIỆU CỦA TÔI & QUY TRÌNH KIỂM DUYỆT
+        // =========================================================================
+        function getStatusBadge(status) {
+            const map = {
+                draft: `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">Bản nháp</span>`,
+                pending_dept: `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-700">Chờ Tổ trưởng duyệt</span>`,
+                pending_bgh: `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-700">Chờ BGH xuất bản</span>`,
+                approved: `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">Đã xuất bản</span>`,
+                returned: `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700">Cần chỉnh sửa</span>`
+            };
+            return map[status] || "";
+        }
+
+        function switchMySubTab(sub) {
+            currentMySubTab = sub;
+            document.getElementById("subtab-created").className = sub === "created"
+                ? "px-4 py-2 rounded-lg text-xs font-semibold bg-brand-600 text-white transition"
+                : "px-4 py-2 rounded-lg text-xs font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition";
+            document.getElementById("subtab-pinned").className = sub === "pinned"
+                ? "px-4 py-2 rounded-lg text-xs font-semibold bg-brand-600 text-white transition flex items-center gap-1.5"
+                : "px-4 py-2 rounded-lg text-xs font-semibold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition flex items-center gap-1.5";
+            renderMyResources();
+        }
+
+        function renderMyResources() {
+            const currentEmail = loggedInAccount ? loggedInAccount.email.toLowerCase() : "";
+            const myCreated = resources.filter(r => currentEmail ? r.author.toLowerCase().includes(currentEmail) : false);
+            const myPinned = resources.filter(r => r.pinned);
+
+            document.getElementById("count-my-created").textContent = myCreated.length;
+            document.getElementById("count-my-pinned").textContent = myPinned.length;
+
+            const list = currentMySubTab === "created" ? myCreated : myPinned;
+            const container = document.getElementById("myResourcesList");
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="col-span-2 bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">Chưa có học liệu nào trong danh mục này.</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(r => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="px-2 py-0.5 rounded bg-brand-50 text-brand-700 text-[11px] font-semibold">${r.age}</span>
+                                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px]">${r.topic}</span>
+                            </div>
+                            ${getStatusBadge(r.status)}
+                        </div>
+                        <h4 class="font-bold text-sm text-slate-800">${r.title}</h4>
+                        <p class="text-xs text-slate-500 mt-1 line-clamp-2">${r.desc}</p>
+                        ${r.returnNote ? `<div class="mt-2 p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700"><strong>Góp ý cần sửa:</strong> ${r.returnNote}</div>` : ''}
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-[11px] text-slate-400">${r.files.length} tệp đính kèm</span>
+                        <div class="flex items-center gap-2">
+                            ${(r.status === 'draft' || r.status === 'returned') ? `<button onclick="resubmitResource('${r.id}')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold">Gửi duyệt lại</button>` : ''}
+                            <button onclick="openPreviewModal('${r.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Xem gói</button>
+                        </div>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function resubmitResource(id) {
+            const item = resources.find(r => r.id === id);
+            if (!item) return;
+            item.status = "pending_dept";
+            item.returnNote = "";
+            showToast("Đã gửi lại học liệu lên Tổ trưởng chuyên môn!");
+            updateBadges();
+            refreshAllViews();
+        }
+
+        function renderDepartmentReview() {
+            const pending = resources.filter(r => r.status === "pending_dept");
+            const container = document.getElementById("deptReviewList");
+
+            if (pending.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-xs text-slate-500">Tuyệt vời! Hiện không còn gói học liệu nào tồn đọng chờ Tổ chuyên môn thẩm định.</div>`;
+                return;
+            }
+
+            container.innerHTML = pending.map(r => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
+                    <div class="space-y-1.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            ${getStatusBadge(r.status)}
+                            <span class="text-xs font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded">${r.age}</span>
+                            <span class="text-xs text-slate-600 bg-slate-100 px-2 py-0.5 rounded">${r.domain} • ${r.topic}</span>
+                        </div>
+                        <h3 class="font-bold text-base text-slate-800">${r.title}</h3>
+                        <p class="text-xs text-slate-500">Tác giả: <strong>${r.author}</strong> • Gửi lúc: ${r.date} • Gồm ${r.files.length} thành phần</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <button onclick="openPreviewModal('${r.id}')" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-semibold flex items-center gap-1">
+                            <i data-lucide="eye" class="w-4 h-4"></i> Thẩm định nội dung
+                        </button>
+                        <button onclick="openFeedbackModal('${r.id}')" class="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-semibold">
+                            Trả về góp ý
+                        </button>
+                        <button onclick="approveDept('${r.id}')" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-sm flex items-center gap-1">
+                            <i data-lucide="check" class="w-4 h-4"></i> Duyệt chuyển BGH
+                        </button>
+                    </div>
+                </div>
+            `).join("");
+            lucide.createIcons();
+        }
+
+        function approveDept(id) {
+            const item = resources.find(r => r.id === id);
+            if (!item) return;
+            item.status = "pending_bgh";
+            const actor = loggedInAccount ? `${loggedInAccount.email} (${loggedInAccount.roleTitle})` : "Tổ trưởng";
+            auditLogs.unshift({ user: actor, action: `Thẩm định đạt cấp 1 gói "${item.title}", chuyển BGH`, time: "Vừa xong" });
+            showToast("Đã duyệt cấp 1 và chuyển hồ sơ lên Ban Giám hiệu!");
+            updateBadges();
+            refreshAllViews();
+        }
+
+        function approveBgh(id) {
+            const item = resources.find(r => r.id === id);
+            if (!item) return;
+            item.status = "approved";
+            const actor = loggedInAccount ? `${loggedInAccount.email} (${loggedInAccount.roleTitle})` : "Ban Giám hiệu";
+            auditLogs.unshift({ user: actor, action: `Phê duyệt xuất bản toàn trường gói "${item.title}"`, time: "Vừa xong" });
+            showToast("Đã phê duyệt xuất bản! Học liệu đã hiển thị công khai trong Kho dùng chung.");
+            updateBadges();
+            refreshAllViews();
+        }
+
+        function openFeedbackModal(id) {
+            pendingReturnResourceId = id;
+            document.getElementById("feedbackInput").value = "";
+            document.getElementById("feedbackModal").classList.remove("hidden");
+        }
+
+        function closeFeedbackModal() {
+            document.getElementById("feedbackModal").classList.add("hidden");
+        }
+
+        function confirmReturnResource() {
+            const note = document.getElementById("feedbackInput").value.trim() || "Đề nghị rà soát lại mục tiêu sư phạm và định dạng tệp đính kèm.";
+            const item = resources.find(r => r.id === pendingReturnResourceId);
+            if (item) {
+                item.status = "returned";
+                item.returnNote = note;
+                const actor = loggedInAccount ? `${loggedInAccount.email} (${loggedInAccount.roleTitle})` : "Quản lý";
+                auditLogs.unshift({ user: actor, action: `Trả về góp ý gói "${item.title}"`, time: "Vừa xong" });
+            }
+            closeFeedbackModal();
+            closePreviewModal();
+            showToast("Đã gửi ghi chú góp ý và trả bài về cho giáo viên.");
+            updateBadges();
+            refreshAllViews();
+        }
+
+        // =========================================================================
+        // 8. KHU VỰC QUẢN TRỊ & THỐNG KÊ BAN GIÁM HIỆU
+        // =========================================================================
+        function switchAdminSubTab(sub) {
+            currentAdminSubTab = sub;
+            ["approval", "analytics", "gmail", "system"].forEach(s => {
+                const panel = document.getElementById(`admin-sub-${s}`);
+                const btn = document.getElementById(`admtab-${s}`);
+                if (s === sub) {
+                    panel.classList.remove("hidden");
+                    btn.className = "px-4 py-2 rounded-xl text-xs font-semibold bg-brand-600 text-white transition flex items-center gap-1.5";
+                } else {
+                    panel.classList.add("hidden");
+                    btn.className = "px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition flex items-center gap-1.5";
+                }
+            });
+            renderAdminDashboard();
+            lucide.createIcons();
+        }
+
+        function renderAdminDashboard() {
+            // 1. Danh sách chờ BGH phê duyệt
+            const pendingBgh = resources.filter(r => r.status === "pending_bgh");
+            const bghList = document.getElementById("bghReviewList");
+            if (pendingBgh.length === 0) {
+                bghList.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">Không có gói học liệu nào đang chờ Ban Giám hiệu phê duyệt.</div>`;
+            } else {
+                bghList.innerHTML = pendingBgh.map(r => `
+                    <div class="bg-white rounded-2xl border border-amber-200 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2">
+                                ${getStatusBadge(r.status)}
+                                <span class="text-xs font-semibold text-brand-700">${r.age} • ${r.domain}</span>
+                            </div>
+                            <h4 class="font-bold text-base text-slate-800">${r.title}</h4>
+                            <p class="text-xs text-slate-500">Tác giả: <strong>${r.author}</strong> • ${r.deptNote || 'Đã qua kiểm duyệt tổ chuyên môn'}</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <button onclick="openPreviewModal('${r.id}')" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">Xem toàn bộ</button>
+                            <button onclick="openFeedbackModal('${r.id}')" class="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-semibold">Yêu cầu sửa</button>
+                            <button onclick="approveBgh('${r.id}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm flex items-center gap-1">
+                                <i data-lucide="stamp" class="w-4 h-4"></i> Phê duyệt xuất bản
+                            </button>
+                        </div>
+                    </div>
+                `).join("");
+            }
+
+            // 2. Biểu đồ phân bổ 5 lĩnh vực
+            const domainChart = document.getElementById("domainChart");
+            const approved = resources.filter(r => r.status === "approved");
+            const total = approved.length || 1;
+            domainChart.innerHTML = DOMAINS.map(d => {
+                const count = approved.filter(r => r.domain === d).length;
+                const pct = Math.round((count / total) * 100);
+                return `
+                    <div>
+                        <div class="flex justify-between mb-1">
+                            <span class="font-medium text-slate-700">${d}</span>
+                            <span class="font-bold text-brand-700">${count} gói (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-brand-500 to-teal-500 rounded-full" style="width: ${Math.max(pct, 8)}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            // 3. Bảng quản trị Gmail Whitelist
+            const gmailTable = document.getElementById("gmailUserTable");
+            const usersList = loadAuthUsers();
+            gmailTable.innerHTML = usersList.map((u, idx) => `
+                <tr>
+                    <td class="py-3 px-3 font-semibold text-slate-800">${u.name}</td>
+                    <td class="py-3 px-3 text-brand-600 font-medium">${u.email}</td>
+                    <td class="py-3 px-3"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">${u.roleTitle}</span></td>
+                    <td class="py-3 px-3">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold ${u.isFirstLogin ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-800'}">
+                            ${u.isFirstLogin ? 'Chưa đổi MK (123456@)' : 'Đã đổi MK cá nhân'}
+                        </span>
+                    </td>
+                    <td class="py-3 px-3 text-center">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${u.active !== false ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                            ${u.active !== false ? 'Đang hoạt động' : 'Đã khóa quyền'}
+                        </span>
+                    </td>
+                    <td class="py-3 px-3 text-right space-x-2">
+                        <button onclick="resetUserPasswordToDefault(${idx})" class="text-xs font-medium text-amber-700 hover:underline">Đặt lại 123456@</button>
+                        <button onclick="toggleGmailActive(${idx})" class="text-xs font-medium ${u.active !== false ? 'text-rose-600 hover:underline' : 'text-emerald-600 hover:underline'}">
+                            ${u.active !== false ? 'Khóa' : 'Mở lại'}
+                        </button>
+                    </td>
+                </tr>
+            `).join("");
+
+            // 4. Audit Log
+            document.getElementById("auditLogList").innerHTML = auditLogs.map(log => `
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex items-start justify-between gap-2">
+                    <div>
+                        <span class="font-semibold text-slate-800">${log.user}:</span>
+                        <span class="text-slate-600">${log.action}</span>
+                    </div>
+                    <span class="text-[10px] text-slate-400 shrink-0">${log.time}</span>
+                </div>
+            `).join("");
+        }
+
+        function addGmailUser() {
+            const email = document.getElementById("newGmailInput").value.trim().toLowerCase();
+            const roleTitle = document.getElementById("newGmailRole").value;
+            if (!email || !email.includes("@")) {
+                showToast("Vui lòng nhập địa chỉ Gmail hợp lệ!");
+                return;
+            }
+            const usersList = loadAuthUsers();
+            if (usersList.some(u => u.email.toLowerCase() === email)) {
+                showToast("Địa chỉ Gmail này đã có trong danh sách!");
+                return;
+            }
+            const roleKeyMap = {
+                "Hiệu trưởng": "principal",
+                "Hiệu phó": "principal",
+                "Tổ trưởng chuyên môn": "leader",
+                "Giáo viên": "teacher"
+            };
+            const namePart = email.split("@")[0].replace(".", " ");
+            const formattedName = namePart.charAt(0).toUpperCase() + namePart.slice(1);
+            usersList.push({
+                email,
+                name: formattedName,
+                roleTitle,
+                roleKey: roleKeyMap[roleTitle] || "teacher",
+                avatar: formattedName.slice(0, 2).toUpperCase(),
+                group: roleTitle,
+                password: DEFAULT_INITIAL_PASSWORD,
+                isFirstLogin: true,
+                active: true
+            });
+            saveAuthUsers(usersList);
+            document.getElementById("newGmailInput").value = "";
+            auditLogs.unshift({ user: loggedInAccount ? loggedInAccount.email : "Ban Giám hiệu", action: `Cấp quyền đăng nhập Gmail cho ${email} (${roleTitle}, MK đầu: 123456@)`, time: "Vừa xong" });
+            updateBadges();
+            renderAdminDashboard();
+            showToast(`Đã cấp quyền truy cập cho ${email} với mật khẩu lần đầu 123456@!`);
+        }
+
+        function resetUserPasswordToDefault(idx) {
+            const usersList = loadAuthUsers();
+            if (!usersList[idx]) return;
+            usersList[idx].password = DEFAULT_INITIAL_PASSWORD;
+            usersList[idx].isFirstLogin = true;
+            saveAuthUsers(usersList);
+            renderAdminDashboard();
+            showToast(`Đã đặt lại mật khẩu của ${usersList[idx].email} về 123456@ (yêu cầu đổi ở lần đăng nhập tới).`);
+        }
+
+        function toggleGmailActive(idx) {
+            const usersList = loadAuthUsers();
+            if (!usersList[idx]) return;
+            usersList[idx].active = usersList[idx].active === false ? true : false;
+            saveAuthUsers(usersList);
+            updateBadges();
+            renderAdminDashboard();
+            showToast(usersList[idx].active ? "Đã khôi phục quyền truy cập Gmail." : "Đã khóa quyền truy cập tài khoản Gmail.");
+        }
+
+        // =========================================================================
+        // 9. TIỆN ÍCH THÔNG BÁO & CÀI ĐẶT CÁ NHÂN
+        // =========================================================================
+        function toggleNotifications() {
+            const dd = document.getElementById("notifDropdown");
+            dd.classList.toggle("hidden");
+            document.getElementById("notifDot").classList.add("hidden");
+        }
+
+        function renderNotifications() {
+            document.getElementById("notifList").innerHTML = notifications.map(n => `
+                <div class="p-3 hover:bg-slate-50 ${n.unread ? 'bg-brand-50/40' : ''}">
+                    <p class="text-slate-700 leading-snug">${n.text}</p>
+                    <span class="text-[10px] text-slate-400 mt-1 block">${n.time}</span>
+                </div>
+            `).join("");
+        }
+
+        function openSettingsModal() {
+            const msgEl = document.getElementById("voluntaryPwdMsg");
+            if (msgEl) msgEl.classList.add("hidden");
+            document.getElementById("settingsModal").classList.remove("hidden");
+            lucide.createIcons();
+        }
+
+        function closeSettingsModal() {
+            document.getElementById("settingsModal").classList.add("hidden");
+        }
+
+        function saveUserPreferences() {
+            const prefAge = document.getElementById("prefAgeSelect").value;
+            closeSettingsModal();
+            if (prefAge) {
+                document.getElementById("filterAge").value = prefAge;
+                applyFilters();
+                showToast(`Đã lưu ưu tiên gợi ý học liệu nhóm ${prefAge}!`);
+            } else {
+                resetFilters();
+                showToast("Đã cập nhật cài đặt cá nhân.");
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            document.getElementById("toastMsg").textContent = msg;
+            toast.classList.remove("hidden");
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.add("hidden");
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
